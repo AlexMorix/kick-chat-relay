@@ -10,6 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/dana" rel="stylesheet" />
   <style>
     :root {
@@ -837,23 +838,139 @@
     .kick-chat-message {
       flex: 0 0 auto;
       max-width: 100%;
-      padding: 9px 12px;
-      border: 1px solid rgba(125, 249, 255, .16);
-      border-radius: 12px;
-      background: linear-gradient(100deg, rgba(4, 20, 40, .88), rgba(7, 37, 61, .72));
-      box-shadow: 0 5px 16px rgba(0,0,0,.2), inset 0 0 14px rgba(56,232,255,.035);
+      padding: 9px 13px;
+      border: 1px solid rgba(125, 249, 255, .18);
+      border-radius: 14px;
+      background: linear-gradient(100deg, rgba(4, 20, 40, .88), rgba(7, 37, 61, .74));
+      box-shadow: 0 5px 16px rgba(0,0,0,.22), inset 0 0 14px rgba(56,232,255,.04);
       color: #e8fbff;
-      font: 500 14px/1.45 "Plus Jakarta Sans", sans-serif;
+      font-family: "Space Grotesk", "Dana", "Vazirmatn", sans-serif;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.5;
       overflow-wrap: anywhere;
       animation: kickMessageIn .24s ease-out both;
       text-shadow: 0 1px 5px rgba(0,0,0,.5);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      unicode-bidi: plaintext;
+    }
+    .kick-chat-message.is-rtl {
+      direction: rtl;
+      text-align: right;
+      font-family: "Dana", "Vazirmatn", "Space Grotesk", sans-serif;
+    }
+    .kick-chat-message.is-ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: "Space Grotesk", "Dana", "Vazirmatn", sans-serif;
+    }
+    .kick-chat-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Space Grotesk", "Dana", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e0faff;
+      background: linear-gradient(145deg, rgba(16, 58, 102, 0.88), rgba(7, 25, 48, 0.94));
+      border: 1.5px solid rgba(140, 245, 255, 0.42);
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.18);
+      overflow: hidden;
+    }
+    .kick-chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .kick-chat-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kick-chat-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      line-height: 1.25;
+    }
+    .kick-chat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", "Space Grotesk", sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid rgba(140, 245, 255, 0.35);
+      background: rgba(56, 232, 255, 0.16);
+      color: #a5f3fc;
+    }
+    .kick-chat-badge.badge-host {
+      background: rgba(56, 232, 255, 0.24);
+      border-color: rgba(140, 245, 255, 0.65);
+      color: #e0fdff;
+    }
+    .kick-chat-badge.badge-mod {
+      background: rgba(83, 252, 24, 0.18);
+      border-color: rgba(83, 252, 24, 0.48);
+      color: #bbf7d0;
+    }
+    .kick-chat-badge.badge-vip {
+      background: rgba(244, 114, 182, 0.2);
+      border-color: rgba(244, 114, 182, 0.48);
+      color: #fbcfe8;
+    }
+    .kick-chat-badge.badge-sub,
+    .kick-chat-badge.badge-og,
+    .kick-chat-badge.badge-founder {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: rgba(147, 197, 253, 0.48);
+      color: #bfdbfe;
     }
     .kick-chat-message .kick-chat-user {
-      font-weight: 800;
-      margin-right: 7px;
+      font-family: "Space Grotesk", "Dana", "Vazirmatn", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
       text-shadow: 0 0 10px currentColor;
     }
+    .kick-chat-message.is-rtl .kick-chat-user {
+      font-family: "Dana", "Vazirmatn", "Space Grotesk", sans-serif;
+      font-weight: 800;
+    }
+    .kick-chat-message .kick-chat-text {
+      font-family: "Space Grotesk", "Dana", "Vazirmatn", sans-serif;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.5;
+      unicode-bidi: plaintext;
+    }
+    .kick-chat-message.is-rtl .kick-chat-text {
+      font-family: "Dana", "Vazirmatn", "Space Grotesk", sans-serif;
+      font-weight: 500;
+    }
     .kick-chat-message.is-old { opacity: .76; }
+    .kick-chat-emote {
+      display: inline-block;
+      height: 24px;
+      width: auto;
+      vertical-align: middle;
+      margin: 0 2px;
+      border-radius: 4px;
+    }
+
     @keyframes kickMessageIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1558,6 +1675,120 @@
         status.className = "kick-chat-connection" + (state ? " " + state : "");
       }
 
+      const HOST_AVATAR =
+        "https://files.kick.com/images/user/19064315/profile_image/conversion/44618023-f0db-418e-bb72-4516e7d14605-fullsize.webp";
+
+      function hasPersianOrArabic(text) {
+        return /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(text || ""));
+      }
+
+      function getInitials(name) {
+        const clean = String(name || "DM").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "");
+        return (clean.slice(0, 2) || "DM").toUpperCase();
+      }
+
+      function extractBadges(message) {
+        const rawList = [];
+        const candidates = [
+          message.badges,
+          message.badge,
+          message.roles,
+          message.role,
+          message.sender && message.sender.badges,
+          message.sender && message.sender.identity && message.sender.identity.badges,
+          message.identity && message.identity.badges
+        ];
+
+        for (const srcItem of candidates) {
+          if (!srcItem) continue;
+          if (Array.isArray(srcItem)) {
+            srcItem.forEach((b) => {
+              if (!b) return;
+              if (typeof b === "string") rawList.push(b);
+              else if (typeof b === "object") rawList.push(b.type || b.name || b.label || b.text || "");
+            });
+          } else if (typeof srcItem === "string") {
+            srcItem.split(/[,|]/).forEach((part) => {
+              if (part.trim()) rawList.push(part.trim());
+            });
+          }
+        }
+
+        const uname = String(message.username || "").toLowerCase();
+        if (uname === "dr-mahi" || uname === "dr_mahi" || message.isHost || message.is_broadcaster) {
+          rawList.unshift("HOST");
+        }
+        if (message.isMod || message.is_moderator) rawList.push("MOD");
+        if (message.isVip || message.is_vip) rawList.push("VIP");
+        if (message.isSub || message.is_subscriber) rawList.push("SUB");
+
+        const normalized = [];
+        const seenBadges = new Set();
+        rawList.forEach((item) => {
+          const low = String(item || "").toLowerCase().trim();
+          if (!low) return;
+          let code = low.toUpperCase();
+          let cls = "badge-sub";
+          if (low.includes("host") || low.includes("broadcaster") || low.includes("channel_host")) {
+            code = "HOST";
+            cls = "badge-host";
+          } else if (low.includes("mod")) {
+            code = "MOD";
+            cls = "badge-mod";
+          } else if (low.includes("vip")) {
+            code = "VIP";
+            cls = "badge-vip";
+          } else if (low.includes("founder")) {
+            code = "FOUNDER";
+            cls = "badge-founder";
+          } else if (low.includes("og")) {
+            code = "OG";
+            cls = "badge-og";
+          } else if (low.includes("sub")) {
+            code = "SUB";
+            cls = "badge-sub";
+          } else {
+            code = code.slice(0, 8);
+          }
+
+          if (!seenBadges.has(code)) {
+            seenBadges.add(code);
+            normalized.push({ code, cls });
+          }
+        });
+        return normalized.slice(0, 3);
+      }
+
+      function normalizeAvatarUrl(url) {
+        if (!url || typeof url !== "string") return "";
+        const clean = url.trim().replace(/^http:\/\//i, "https://");
+        if (!/^https?:\/\//i.test(clean)) return "";
+        return clean;
+      }
+
+      function buildProxiedAvatarUrl(url) {
+        const clean = normalizeAvatarUrl(url);
+        if (!clean) return "";
+        if (clean.includes("images.weserv.nl")) return clean;
+        return "https://images.weserv.nl/?url=" + encodeURIComponent(clean.replace(/^https?:\/\//i, "")) + "&w=80&h=80&fit=cover&output=webp";
+      }
+
+      function extractAvatar(message, isHost) {
+        const rawCandidate =
+          message.avatar ||
+          message.avatarUrl ||
+          message.avatar_url ||
+          message.profilePic ||
+          message.profile_pic ||
+          message.profile_image ||
+          message.profileImage ||
+          (message.sender && (message.sender.profile_pic || message.sender.profilepic || message.sender.avatar || message.sender.profile_image)) ||
+          (message.user && (message.user.profile_pic || message.user.profilepic || message.user.avatar || message.user.profile_image)) ||
+          (isHost ? HOST_AVATAR : "");
+        const normalized = normalizeAvatarUrl(rawCandidate);
+        return normalized || (isHost ? HOST_AVATAR : "");
+      }
+
       function addMessage(message) {
         if (!message || message.type !== "chat") return;
         const id = String(message.id || "");
@@ -1567,16 +1798,100 @@
           if (seen.size > 300) seen.clear();
         }
 
+        const usernameStr = String(message.username || "Viewer");
+        const contentStr = String(message.content || "");
+        const badges = extractBadges(message);
+        const isHost = badges.some((b) => b.code === "HOST");
+        const avatarUrl = extractAvatar(message, isHost);
+
         const row = document.createElement("div");
-        row.className = "kick-chat-message";
+        row.className = "kick-chat-message " + (hasPersianOrArabic(contentStr) || hasPersianOrArabic(usernameStr) ? "is-rtl" : "is-ltr");
+
+        const avatarBox = document.createElement("div");
+        avatarBox.className = "kick-chat-avatar";
+        if (avatarUrl) {
+          const img = document.createElement("img");
+          img.src = avatarUrl;
+          img.alt = usernameStr;
+          img.decoding = "async";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = () => {
+            if (!img.dataset.proxied) {
+              img.dataset.proxied = "1";
+              img.src = buildProxiedAvatarUrl(avatarUrl);
+            } else {
+              img.remove();
+              avatarBox.textContent = getInitials(usernameStr);
+            }
+          };
+          avatarBox.appendChild(img);
+        } else {
+          avatarBox.textContent = getInitials(usernameStr);
+        }
+
+        const bodyBox = document.createElement("div");
+        bodyBox.className = "kick-chat-body";
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "kick-chat-meta";
+
+        badges.forEach((b) => {
+          const badgeEl = document.createElement("span");
+          badgeEl.className = "kick-chat-badge " + b.cls;
+          badgeEl.textContent = b.code;
+          metaRow.appendChild(badgeEl);
+        });
+
         const user = document.createElement("span");
         user.className = "kick-chat-user";
-        user.textContent = String(message.username || "Viewer");
+        user.textContent = usernameStr;
         const color = String(message.color || "#8cf5ff");
         user.style.color = /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#8cf5ff";
-        const content = document.createElement("span");
-        content.textContent = String(message.content || "");
-        row.append(user, content);
+        metaRow.appendChild(user);
+
+        const content = document.createElement("div");
+        content.className = "kick-chat-text";
+      function renderRichContent(targetEl, text) {
+        targetEl.innerHTML = "";
+        const str = String(text || "");
+        const regex = /\[emote:(\d+):([^\]]+)\]/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(str)) !== null) {
+          if (match.index > lastIndex) {
+            targetEl.appendChild(document.createTextNode(str.slice(lastIndex, match.index)));
+          }
+
+          const emoteId = match[1];
+          const emoteName = match[2];
+          const img = document.createElement("img");
+          img.className = "kick-chat-emote";
+          img.src = `https://files.kick.com/emotes/${emoteId}/fullsize`;
+          img.alt = emoteName;
+          img.title = emoteName;
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.referrerPolicy = "no-referrer";
+          img.onerror = () => {
+            const fallbackSpan = document.createElement("span");
+            fallbackSpan.textContent = emoteName;
+            img.replaceWith(fallbackSpan);
+          };
+          targetEl.appendChild(img);
+
+          lastIndex = regex.lastIndex;
+        }
+
+        if (lastIndex < str.length) {
+          targetEl.appendChild(document.createTextNode(str.slice(lastIndex)));
+        }
+      }
+
+        renderRichContent(content, contentStr);
+
+        bodyBox.append(metaRow, content);
+        row.append(avatarBox, bodyBox);
         list.appendChild(row);
 
         while (list.children.length > 7) list.removeChild(list.firstElementChild);
