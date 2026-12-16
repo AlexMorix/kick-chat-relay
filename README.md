@@ -47,4 +47,3 @@ Deploy this updated `index.html` to the same Cloudflare Pages project (replace t
 - A successful socket connection does not guarantee a live stream; the channel chatroom can exist while offline.
 - This first version displays the newest five messages. It shows MOD, VIP, and broadcaster-as-HOST badges when present in the event payload. Profile photos are displayed only if Kick includes a usable profile URL in that event; otherwise initials are shown.
 - Do not expose a private relay URL with an open origin policy on a public site. Set `ALLOWED_ORIGINS`.
-"# kick-chat-relay" 
