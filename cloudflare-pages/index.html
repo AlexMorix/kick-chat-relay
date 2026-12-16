@@ -818,124 +818,58 @@
     }
 
 
-    /* Kick live chat overlay */
-    .kick-chat-status {
-      margin-left: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(4, 18, 38, 0.82);
-      border: 1px solid rgba(125, 249, 255, 0.24);
-      color: rgba(203, 240, 248, 0.72);
-      font: 700 10px "JetBrains Mono", monospace;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .kick-chat-status::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #fbbf24;
-      box-shadow: 0 0 9px currentColor;
-    }
-    .kick-chat-status.is-connected { color: #67e8a5; }
-    .kick-chat-status.is-connected::before { background: #34d399; }
-    .kick-chat-status.is-error { color: #fca5a5; }
-    .kick-chat-status.is-error::before { background: #fb7185; }
-
-    .kick-chat-feed {
+    /* Custom live Kick messages */
+    .kick-live-messages {
       position: absolute;
-      inset: 62px 20px 42px;
+      top: 54px;
+      left: 18px;
+      right: 18px;
+      bottom: 42px;
+      z-index: 4;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 9px;
       overflow: hidden;
-      z-index: 4;
-      direction: rtl;
       pointer-events: none;
+      padding: 8px 4px 4px;
     }
     .kick-chat-message {
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 7px 12px;
-      border: 1px solid rgba(125, 249, 255, .20);
-      border-radius: 18px;
-      background: linear-gradient(105deg, rgba(13, 31, 54, .88), rgba(11, 28, 51, .76));
-      box-shadow: inset 0 0 14px rgba(125, 249, 255, .035), 0 5px 14px rgba(0,0,0,.12);
-      animation: kickChatEnter .28s ease-out both;
-      backdrop-filter: blur(7px);
-    }
-    .kick-chat-avatar {
-      flex: 0 0 38px;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid rgba(125, 249, 255, .58);
-      background: #10263e;
-      color: #b7f5ff;
-      display: grid;
-      place-items: center;
-      font: 700 12px "Plus Jakarta Sans", sans-serif;
-    }
-    .kick-chat-copy {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      text-align: right;
-    }
-    .kick-chat-meta {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 8px;
-      min-width: 0;
-      direction: ltr;
-    }
-    .kick-chat-name {
-      font: 800 14px "Plus Jakarta Sans", sans-serif;
-      color: #8cecff;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 190px;
-    }
-    .kick-chat-name.is-mod { color: #e879c5; }
-    .kick-chat-name.is-host { color: #67e8ff; }
-    .kick-chat-role {
       flex: 0 0 auto;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font: 800 9px "JetBrains Mono", monospace;
-      color: #a7f3d0;
-      background: rgba(16, 185, 129, .20);
-      border: 1px solid rgba(110, 231, 183, .45);
-    }
-    .kick-chat-role.is-host {
-      color: #a5eaff;
-      background: rgba(14, 165, 233, .20);
-      border-color: rgba(125, 211, 252, .48);
-    }
-    .kick-chat-text {
-      color: rgba(240, 249, 255, .94);
-      font: 700 14px "Dana", "Plus Jakarta Sans", sans-serif;
-      line-height: 1.45;
+      max-width: 100%;
+      padding: 9px 12px;
+      border: 1px solid rgba(125, 249, 255, .16);
+      border-radius: 12px;
+      background: linear-gradient(100deg, rgba(4, 20, 40, .88), rgba(7, 37, 61, .72));
+      box-shadow: 0 5px 16px rgba(0,0,0,.2), inset 0 0 14px rgba(56,232,255,.035);
+      color: #e8fbff;
+      font: 500 14px/1.45 "Plus Jakarta Sans", sans-serif;
       overflow-wrap: anywhere;
-      direction: rtl;
-      unicode-bidi: plaintext;
+      animation: kickMessageIn .24s ease-out both;
+      text-shadow: 0 1px 5px rgba(0,0,0,.5);
     }
-    @keyframes kickChatEnter {
-      from { opacity: 0; transform: translateY(9px) scale(.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .kick-chat-message .kick-chat-user {
+      font-weight: 800;
+      margin-right: 7px;
+      text-shadow: 0 0 10px currentColor;
     }
+    .kick-chat-message.is-old { opacity: .76; }
+    @keyframes kickMessageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kick-chat-connection {
+      position: absolute;
+      right: 20px;
+      top: 17px;
+      z-index: 8;
+      color: rgba(165,243,252,.65);
+      font: 700 8px "JetBrains Mono", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .kick-chat-connection.connected { color: #5df5bd; }
+    .kick-chat-connection.error { color: #ff9a9a; }
 
     /* Sleek Panoramic Low-Height Rectangular Aquarium Below Chat */
     .aquarium-column {
@@ -1537,11 +1471,10 @@
         </div>
 
         <div class="chat-top-bar">
-          <div class="h-chat-tag">CHAT</div>
-          <div class="kick-chat-status" id="kick-chat-status">CONNECTING</div>
+          <div class="h-chat-tag">KICK LIVE CHAT</div>
         </div>
-
-        <div class="kick-chat-feed" id="kick-chat-feed" aria-live="polite" aria-label="Kick live chat messages"></div>
+        <div class="kick-chat-connection" id="kick-chat-connection">CONNECTING</div>
+        <div class="kick-live-messages" id="kick-live-messages" aria-live="polite" aria-label="Live Kick chat messages"></div>
 
         <div class="chat-voice-ripple-wrap" aria-hidden="true">
           <canvas id="chat-ripple-canvas" width="1192" height="48"></canvas>
@@ -1607,6 +1540,87 @@
   </div>
 
   <script>
+
+    /* Custom Kick chat via the Cloudflare Worker relay */
+    (function initKickLiveChat() {
+      const RELAY_URL = "wss://dr-mahi-kick-chat.themorix4.workers.dev/ws";
+      const list = document.getElementById("kick-live-messages");
+      const status = document.getElementById("kick-chat-connection");
+      if (!list || !status) return;
+
+      let socket = null;
+      let retryDelay = 3000;
+      let retryTimer = null;
+      const seen = new Set();
+
+      function setStatus(label, state) {
+        status.textContent = label;
+        status.className = "kick-chat-connection" + (state ? " " + state : "");
+      }
+
+      function addMessage(message) {
+        if (!message || message.type !== "chat") return;
+        const id = String(message.id || "");
+        if (id && seen.has(id)) return;
+        if (id) {
+          seen.add(id);
+          if (seen.size > 300) seen.clear();
+        }
+
+        const row = document.createElement("div");
+        row.className = "kick-chat-message";
+        const user = document.createElement("span");
+        user.className = "kick-chat-user";
+        user.textContent = String(message.username || "Viewer");
+        const color = String(message.color || "#8cf5ff");
+        user.style.color = /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#8cf5ff";
+        const content = document.createElement("span");
+        content.textContent = String(message.content || "");
+        row.append(user, content);
+        list.appendChild(row);
+
+        while (list.children.length > 7) list.removeChild(list.firstElementChild);
+        [...list.children].forEach((el, index) => el.classList.toggle("is-old", index < list.children.length - 2));
+      }
+
+      function connect() {
+        clearTimeout(retryTimer);
+        setStatus("CONNECTING", "");
+        try {
+          socket = new WebSocket(RELAY_URL);
+        } catch (_error) {
+          setStatus("CONNECTION ERROR", "error");
+          retryTimer = setTimeout(connect, retryDelay);
+          return;
+        }
+
+        socket.addEventListener("open", () => {
+          retryDelay = 3000;
+          setStatus("RELAY ONLINE", "connected");
+        });
+        socket.addEventListener("message", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === "status") {
+              if (data.status === "connected") setStatus("KICK CONNECTED", "connected");
+              else if (data.status === "error") setStatus("KICK ERROR", "error");
+              else setStatus("CONNECTING TO KICK", "");
+            } else if (data.type === "chat") {
+              addMessage(data);
+            }
+          } catch (_error) { /* Ignore malformed relay frames */ }
+        });
+        socket.addEventListener("error", () => setStatus("RELAY ERROR", "error"));
+        socket.addEventListener("close", () => {
+          setStatus("RECONNECTING", "error");
+          retryTimer = setTimeout(connect, retryDelay);
+          retryDelay = Math.min(20000, Math.round(retryDelay * 1.6));
+        });
+      }
+
+      connect();
+    })();
+
     window.DR_MAHI_STATE = {
       voiceEnergy: 0.18,
       jumpTriggerPending: false,
@@ -2710,151 +2724,6 @@
 
       requestAnimationFrame(updateVisualLoop);
     })();
-
-    /* Kick public live chat relay client.
-       Set this to the public WSS URL of the Node relay after deployment. */
-    (function initKickLiveChat() {
-      const SOCKET_URL = window.KICK_CHAT_SOCKET_URL || "wss://YOUR-RELAY-DOMAIN";
-      const feed = document.getElementById("kick-chat-feed");
-      const status = document.getElementById("kick-chat-status");
-      if (!feed || !status) return;
-
-      let socket = null;
-      let retryDelay = 1500;
-      let reconnectTimer = null;
-      const MAX_MESSAGES = 5;
-
-      function setStatus(label, state) {
-        status.textContent = label;
-        status.classList.toggle("is-connected", state === "connected");
-        status.classList.toggle("is-error", state === "error");
-      }
-
-      function safeColor(value) {
-        return typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value) ? value : "";
-      }
-
-      function renderMessage(message) {
-        if (!message || !message.username || typeof message.content !== "string") return;
-
-        const row = document.createElement("div");
-        row.className = "kick-chat-message";
-
-        const avatarUrl = typeof message.avatar === "string" && /^https:\/\/[a-z0-9.-]+\//i.test(message.avatar)
-          ? message.avatar : "";
-
-        let avatar;
-        if (avatarUrl) {
-          avatar = document.createElement("img");
-          avatar.className = "kick-chat-avatar";
-          avatar.src = avatarUrl;
-          avatar.alt = "";
-          avatar.referrerPolicy = "no-referrer";
-          avatar.onerror = () => {
-            const fallback = document.createElement("div");
-            fallback.className = "kick-chat-avatar";
-            fallback.textContent = String(message.username).slice(0, 2).toUpperCase();
-            avatar.replaceWith(fallback);
-          };
-        } else {
-          avatar = document.createElement("div");
-          avatar.className = "kick-chat-avatar";
-          avatar.textContent = String(message.username).slice(0, 2).toUpperCase();
-        }
-
-        const copy = document.createElement("div");
-        copy.className = "kick-chat-copy";
-
-        const meta = document.createElement("div");
-        meta.className = "kick-chat-meta";
-
-        const badges = Array.isArray(message.badges) ? message.badges : [];
-        const role = badges.includes("broadcaster") ? "HOST" :
-          badges.includes("moderator") ? "MOD" :
-          badges.includes("vip") ? "VIP" : "";
-
-        if (role) {
-          const roleEl = document.createElement("span");
-          roleEl.className = "kick-chat-role" + (role === "HOST" ? " is-host" : "");
-          roleEl.textContent = role;
-          meta.appendChild(roleEl);
-        }
-
-        const name = document.createElement("span");
-        name.className = "kick-chat-name" +
-          (role === "MOD" ? " is-mod" : role === "HOST" ? " is-host" : "");
-        name.textContent = message.username;
-        const color = safeColor(message.color);
-        if (color) name.style.color = color;
-        meta.appendChild(name);
-
-        const text = document.createElement("div");
-        text.className = "kick-chat-text";
-        text.textContent = message.content;
-
-        copy.append(meta, text);
-        row.append(avatar, copy);
-        feed.appendChild(row);
-
-        while (feed.children.length > MAX_MESSAGES) {
-          feed.removeChild(feed.firstElementChild);
-        }
-      }
-
-      function connect() {
-        if (!SOCKET_URL || SOCKET_URL.includes("YOUR-RELAY-DOMAIN")) {
-          setStatus("SET RELAY URL", "error");
-          return;
-        }
-
-        setStatus("CONNECTING", "");
-        try {
-          socket = new WebSocket(SOCKET_URL);
-        } catch (_error) {
-          setStatus("CONNECTION ERROR", "error");
-          scheduleReconnect();
-          return;
-        }
-
-        socket.addEventListener("open", () => {
-          retryDelay = 1500;
-          setStatus("CONNECTED", "connected");
-        });
-
-        socket.addEventListener("message", (event) => {
-          try {
-            const payload = JSON.parse(event.data);
-            if (payload.type === "status") {
-              if (payload.status === "connected") setStatus("LIVE CHAT", "connected");
-              else if (payload.status === "connecting") setStatus("CONNECTING", "");
-              else if (payload.status === "offline") setStatus("CHANNEL OFFLINE", "");
-              return;
-            }
-            if (payload.type === "chat") renderMessage(payload);
-          } catch (_error) {
-            /* Ignore malformed relay frames. */
-          }
-        });
-
-        socket.addEventListener("error", () => setStatus("RECONNECTING", "error"));
-        socket.addEventListener("close", () => {
-          setStatus("RECONNECTING", "error");
-          scheduleReconnect();
-        });
-      }
-
-      function scheduleReconnect() {
-        if (reconnectTimer) return;
-        reconnectTimer = setTimeout(() => {
-          reconnectTimer = null;
-          retryDelay = Math.min(retryDelay * 1.8, 30000);
-          connect();
-        }, retryDelay);
-      }
-
-      connect();
-    })();
-
   </script>
 </body>
 </html>
