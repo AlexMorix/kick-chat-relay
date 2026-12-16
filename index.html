@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Mahi • Just Chatting Overlay (Chat Space)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link href="https://fonts.cdnfonts.com/css/dana" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #030a16;
+      --bg-mid: #06182e;
+      --bg-abyss: #020812;
+      --cyan-neon: #38e8ff;
+      --cyan-bright: #8cf5ff;
+      --blue-electric: #3b82f6;
+      --blue-royal: #1d4ed8;
+      --kelp-teal: #14b8a6;
+      --voice-level: 0.18;
+      --frame-scale: 1.002;
+      --parallax-x: 0px;
+      --parallax-y: 0px;
+      --wave-boost: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 82%, rgba(20, 184, 166, 0.16), transparent 44%),
+        radial-gradient(circle at 26% 74%, rgba(29, 78, 216, 0.36), transparent 48%),
+        radial-gradient(circle at 82% 20%, rgba(56, 232, 255, 0.24), transparent 52%),
+        linear-gradient(155deg, var(--bg-mid) 0%, var(--bg-deep) 56%, var(--bg-abyss) 100%);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #ecfeff;
+    }
+
+    #stage-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #overlay-canvas-1080 {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+
+    /* Ambient Ocean Depth & Parallax Layers */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .parallax-rays-layer {
+      position: absolute;
+      inset: -30px;
+      transform: translate3d(calc(var(--parallax-x) * 0.45), calc(var(--parallax-y) * 0.35), 0);
+      will-change: transform;
+    }
+
+    .parallax-orbs-layer {
+      position: absolute;
+      inset: -30px;
+      transform: translate3d(calc(var(--parallax-x) * -0.7), calc(var(--parallax-y) * 0.55), 0);
+      will-change: transform;
+    }
+
+    .light-ray {
+      position: absolute;
+      top: -120px;
+      width: 250px;
+      height: 1220px;
+      background: linear-gradient(
+        180deg,
+        rgba(125, 249, 255, 0.16) 0%,
+        rgba(56, 189, 248, 0.05) 52%,
+        rgba(56, 189, 248, 0) 100%
+      );
+      filter: blur(18px);
+      transform-origin: top center;
+      animation: raySway 11s ease-in-out infinite alternate;
+    }
+
+    .light-ray.r1 { left: 8%; animation-duration: 12s; }
+    .light-ray.r2 { left: 34%; width: 320px; opacity: 0.72; animation-duration: 15s; animation-delay: -3s; }
+    .light-ray.r3 { left: 62%; width: 230px; opacity: 0.65; animation-duration: 10.5s; animation-delay: -6s; }
+
+    @keyframes raySway {
+      0% { transform: rotate(-4deg) translateX(-14px); opacity: 0.45; }
+      50% { opacity: calc(0.75 + var(--voice-level) * 0.25); }
+      100% { transform: rotate(4.5deg) translateX(18px); opacity: 0.5; }
+    }
+
+    .caustic-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(103, 232, 249, 0.26) 0%, rgba(56, 189, 248, 0) 70%);
+      filter: blur(10px);
+      animation: causticFloat var(--dur, 9s) ease-in-out infinite alternate;
+    }
+
+    @keyframes causticFloat {
+      0% { transform: translate(0px, 0px) scale(0.92); opacity: 0.34; }
+      50% { opacity: calc(0.62 + var(--voice-level) * 0.24); }
+      100% { transform: translate(var(--dx, 26px), var(--dy, -22px)) scale(1.08); opacity: 0.42; }
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 15%, rgba(186, 230, 253, 0.65) 70%, transparent 100%);
+      box-shadow: 0 0 8px rgba(186, 230, 253, 0.65);
+      animation: snowFall var(--fall-dur, 14s) linear infinite;
+      animation-delay: var(--fall-delay, 0s);
+    }
+
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -24px, 0) scale(0.85); opacity: 0; }
+      12% { opacity: var(--flake-opacity, 0.7); }
+      88% { opacity: var(--flake-opacity, 0.7); }
+      100% { transform: translate3d(var(--sway, 55px), 950px, 0) scale(1.05); opacity: 0; }
+    }
+
+    /* Bioluminescent Deep-Sea Jellyfish */
+    .jellyfish-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .jellyfish-unit {
+      position: absolute;
+      transform-origin: center top;
+      animation: jellyFloat var(--j-float-dur, 9s) ease-in-out infinite alternate;
+      animation-delay: var(--j-delay, 0s);
+      filter: drop-shadow(0 0 calc(8px + var(--voice-level) * 16px) rgba(56, 232, 255, 0.55));
+    }
+
+    .jelly-bell {
+      transform-origin: 50% 35%;
+      animation: jellyPulse var(--j-pulse-dur, 3.4s) ease-in-out infinite;
+      animation-delay: var(--j-delay, 0s);
+    }
+
+    .jelly-glow-core {
+      opacity: calc(0.45 + var(--voice-level) * 0.55);
+      transition: opacity 90ms linear;
+    }
+
+    .jelly-tentacles {
+      transform-origin: 50% 42%;
+      animation: jellyTentacleSway var(--j-pulse-dur, 3.4s) ease-in-out infinite alternate;
+    }
+
+    @keyframes jellyFloat {
+      0% { transform: translate3d(0px, 0px, 0) rotate(-3deg); }
+      50% { transform: translate3d(var(--j-dx, 18px), calc(var(--j-dy, -24px) * 0.5), 0) rotate(2deg); }
+      100% { transform: translate3d(calc(var(--j-dx, 18px) * -0.5), var(--j-dy, -24px), 0) rotate(-2deg); }
+    }
+
+    @keyframes jellyPulse {
+      0%, 100% { transform: scaleX(1) scaleY(1); }
+      38% { transform: scaleX(0.84) scaleY(1.14); }
+      72% { transform: scaleX(1.08) scaleY(0.92); }
+    }
+
+    @keyframes jellyTentacleSway {
+      0% { transform: skewX(-5deg) scaleY(0.96); }
+      100% { transform: skewX(5deg) scaleY(1.05); }
+    }
+
+    /* Main Webcam Frame */
+    .main-stage-frame {
+      position: absolute;
+      left: 52px;
+      top: 44px;
+      width: 1152px;
+      height: 756px;
+      border-radius: 36px;
+      background: linear-gradient(
+        165deg,
+        rgba(14, 42, 74, 0.28) 0%,
+        rgba(5, 18, 36, 0.48) 100%
+      );
+      backdrop-filter: blur(8px);
+      transform: scale(var(--frame-scale));
+      transition: transform 90ms cubic-bezier(0.2, 0.9, 0.3, 1);
+      z-index: 3;
+    }
+
+    .main-stage-frame::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 38px;
+      padding: 3px;
+      background: linear-gradient(
+        135deg,
+        rgba(140, 245, 255, calc(0.58 + var(--voice-level) * 0.4)),
+        rgba(59, 130, 246, 0.48) 45%,
+        rgba(56, 232, 255, calc(0.68 + var(--voice-level) * 0.32)) 100%
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      box-shadow:
+        0 0 calc(28px + var(--voice-level) * 34px) rgba(56, 232, 255, calc(0.28 + var(--voice-level) * 0.35)),
+        inset 0 0 calc(24px + var(--voice-level) * 28px) rgba(56, 232, 255, 0.16);
+    }
+
+    .rim-orbit-track {
+      position: absolute;
+      inset: -4px;
+      border-radius: 39px;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 4px;
+    }
+
+    .rim-orbit-beam {
+      position: absolute;
+      width: 220%;
+      height: 220%;
+      left: -60%;
+      top: -60%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 285deg,
+        rgba(56, 232, 255, 0.18) 310deg,
+        rgba(165, 243, 252, 0.95) 340deg,
+        rgba(56, 232, 255, 0.35) 355deg,
+        transparent 360deg
+      );
+      animation: orbitSpin 9s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .main-inner-border {
+      position: absolute;
+      inset: 12px;
+      border-radius: 25px;
+      border: 1px dashed rgba(125, 249, 255, 0.22);
+      pointer-events: none;
+    }
+
+    /* Vitals Header */
+    .vitals-header {
+      position: absolute;
+      top: 22px;
+      left: 28px;
+      right: 28px;
+      height: 68px;
+      padding: 0 16px;
+      border-radius: 22px;
+      background: rgba(5, 19, 38, 0.84);
+      border: 1px solid rgba(125, 249, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(2, 10, 22, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 4;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .avatar-sonar-wrapper {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-sonar-wave {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 232, 255, calc(0.45 + var(--voice-level) * 0.45));
+      box-shadow: 0 0 calc(8px + var(--voice-level) * 14px) rgba(56, 232, 255, 0.4);
+      pointer-events: none;
+      animation: avatarSonarExpand 3.2s cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+    }
+
+    .avatar-sonar-wave.w2 { animation-delay: -1.06s; }
+    .avatar-sonar-wave.w3 { animation-delay: -2.12s; }
+
+    @keyframes avatarSonarExpand {
+      0% {
+        transform: scale(0.96);
+        opacity: calc(0.65 + var(--voice-level) * 0.35);
+      }
+      70% {
+        opacity: calc(0.22 + var(--voice-level) * 0.25);
+      }
+      100% {
+        transform: scale(calc(1.68 + var(--voice-level) * 0.34));
+        opacity: 0;
+      }
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--cyan-bright), var(--blue-electric), var(--kelp-teal));
+      box-shadow: 0 0 calc(12px + var(--voice-level) * 20px) rgba(56, 232, 255, 0.55);
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #082342;
+    }
+
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #0b335c, #06182e);
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--cyan-bright);
+    }
+
+    .avatar-ring.is-fallback .avatar-img { display: none; }
+    .avatar-ring.is-fallback .avatar-fallback { display: flex; }
+
+    .live-beacon {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 14px var(--cyan-neon);
+      animation: beaconPulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.75; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+
+    .brand-title {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: 17.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #f0fdff;
+      text-shadow: 0 0 18px rgba(56, 232, 255, 0.42);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: rgba(165, 243, 252, 0.74);
+      white-space: nowrap;
+    }
+
+    .vitals-audio-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .ecg-monitor-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 12px;
+      border-radius: 14px;
+      background: rgba(8, 30, 58, 0.68);
+      border: 1px solid rgba(125, 249, 255, calc(0.24 + var(--voice-level) * 0.35));
+      box-shadow: inset 0 0 14px rgba(56, 232, 255, calc(0.08 + var(--voice-level) * 0.22));
+    }
+
+    #ecg-canvas {
+      width: 158px;
+      height: 34px;
+      display: block;
+      filter: drop-shadow(0 0 calc(4px + var(--voice-level) * 8px) rgba(56, 232, 255, 0.85));
+    }
+
+    .bpm-readout {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.05;
+      min-width: 44px;
+    }
+
+    .bpm-value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #e0faff;
+      text-shadow: 0 0 10px rgba(56, 232, 255, 0.65);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-unit {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(140, 245, 255, 0.75);
+    }
+
+    .voice-bars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: rgba(15, 46, 82, 0.55);
+      border: 1px solid rgba(125, 249, 255, 0.2);
+    }
+
+    .v-bar {
+      width: 4px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--cyan-bright) 0%, var(--blue-electric) 100%);
+      box-shadow: 0 0 8px rgba(56, 232, 255, 0.55);
+      transition: height 65ms ease-out;
+    }
+
+    .chill-pill {
+      font-family: "Syne", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(56, 232, 255, 0.12);
+      border: 1px solid rgba(125, 249, 255, 0.34);
+      white-space: nowrap;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .chill-pill.is-active {
+      background: rgba(56, 232, 255, 0.24);
+      border-color: rgba(140, 245, 255, 0.78);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 232, 255, 0.45);
+    }
+
+    /* Broadcast Ticker Bar + Live Kick Status */
+    .webcam-ticker-bar {
+      position: absolute;
+      left: 52px;
+      top: 814px;
+      width: 1152px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(
+        90deg,
+        rgba(5, 20, 42, 0.90) 0%,
+        rgba(8, 34, 68, 0.84) 50%,
+        rgba(5, 20, 42, 0.90) 100%
+      );
+      border: 1.5px solid rgba(125, 249, 255, calc(0.32 + var(--voice-level) * 0.28));
+      box-shadow:
+        0 10px 28px rgba(2, 10, 24, 0.55),
+        0 0 calc(14px + var(--voice-level) * 22px) rgba(56, 232, 255, 0.22);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .ticker-badge {
+      flex-shrink: 0;
+      height: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.22), rgba(37, 99, 235, 0.28));
+      border-right: 1px solid rgba(125, 249, 255, 0.3);
+      font-family: "Syne", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+      z-index: 2;
+    }
+
+    .ticker-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 10px var(--cyan-neon);
+      animation: beaconPulse 1.8s ease-in-out infinite;
+    }
+
+    .ticker-viewport {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+      animation: tickerScroll 36s linear infinite;
+    }
+
+    .ticker-segment {
+      font-family: "Syne", "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #e6fbff;
+      padding-right: 48px;
+    }
+
+    .ticker-sep {
+      color: var(--cyan-neon);
+      margin: 0 18px;
+      text-shadow: 0 0 10px rgba(56, 232, 255, 0.7);
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .kick-status-pill {
+      flex-shrink: 0;
+      height: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(4, 18, 36, 0.85);
+      border-left: 1px solid rgba(125, 249, 255, 0.28);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5f3fc;
+      z-index: 2;
+    }
+
+    .kick-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38e8ff;
+      box-shadow: 0 0 8px #38e8ff;
+    }
+
+    .kick-status-pill.is-live .kick-dot {
+      background: #53fc18;
+      box-shadow: 0 0 10px #53fc18;
+      animation: beaconPulse 1.5s ease-in-out infinite;
+    }
+
+    .kick-status-pill.is-live {
+      color: #dcfce7;
+      background: linear-gradient(135deg, rgba(16, 68, 42, 0.52), rgba(5, 22, 42, 0.85));
+    }
+
+    /* Dual Clocks */
+    .dual-clock-widget {
+      position: absolute;
+      left: 1232px;
+      top: 44px;
+      width: 636px;
+      height: 112px;
+      border-radius: 26px;
+      padding: 12px 16px;
+      background: linear-gradient(
+        135deg,
+        rgba(7, 25, 48, 0.84) 0%,
+        rgba(5, 17, 34, 0.90) 100%
+      );
+      border: 1.5px solid rgba(125, 249, 255, calc(0.32 + var(--voice-level) * 0.25));
+      box-shadow:
+        0 14px 36px rgba(2, 10, 24, 0.52),
+        0 0 calc(16px + var(--voice-level) * 20px) rgba(56, 232, 255, 0.2);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      z-index: 4;
+    }
+
+    .clock-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: rgba(14, 41, 74, 0.48);
+      border: 1px solid rgba(125, 249, 255, 0.18);
+    }
+
+    .flag-frame {
+      width: 44px;
+      height: 30px;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .clock-readout {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .clock-digits {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f0fdff;
+      text-shadow: 0 0 15px rgba(56, 232, 255, 0.42);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-label {
+      margin-top: 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+    }
+
+    .clock-divider {
+      width: 1px;
+      height: 58px;
+      background: linear-gradient(180deg, transparent, rgba(125, 249, 255, 0.35), transparent);
+    }
+
+    /* Enlarged Chat Frame + Native Oceanic Kick Live Chat */
+    .horizontal-chat-frame {
+      position: absolute;
+      left: 1232px;
+      top: 174px;
+      width: 636px;
+      height: 496px;
+      border-radius: 30px;
+      overflow: hidden;
+      background: linear-gradient(
+        165deg,
+        rgba(7, 26, 50, 0.62) 0%,
+        rgba(4, 15, 32, 0.56) 55%,
+        rgba(7, 26, 50, 0.66) 100%
+      );
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(125, 249, 255, calc(0.34 + var(--voice-level) * 0.25));
+      box-shadow:
+        0 16px 42px rgba(2, 10, 24, 0.55),
+        0 0 calc(16px + var(--voice-level) * 22px) rgba(56, 232, 255, 0.2),
+        inset 0 0 28px rgba(103, 232, 249, 0.09);
+      z-index: 3;
+    }
+
+    .chat-rim-orbit-track {
+      position: absolute;
+      inset: -3px;
+      border-radius: 32px;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 3px;
+      z-index: 6;
+    }
+
+    .chat-rim-orbit-beam {
+      position: absolute;
+      width: 220%;
+      height: 220%;
+      left: -60%;
+      top: -60%;
+      background: conic-gradient(
+        from 140deg,
+        transparent 0deg,
+        transparent 295deg,
+        rgba(56, 232, 255, 0.22) 320deg,
+        rgba(165, 243, 252, 0.88) 345deg,
+        transparent 360deg
+      );
+      animation: orbitSpin 11s linear infinite;
+    }
+
+    .chat-top-bar {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .h-chat-tag {
+      font-family: "Syne", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(165, 243, 252, 0.9);
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: rgba(4, 18, 38, 0.82);
+      border: 1px solid rgba(125, 249, 255, 0.28);
+      box-shadow: 0 4px 14px rgba(2, 10, 24, 0.45);
+    }
+
+    .chat-voice-ripple-wrap {
+      position: absolute;
+      bottom: 8px;
+      left: 20px;
+      right: 20px;
+      height: 24px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    #chat-ripple-canvas {
+      width: 100%;
+      height: 24px;
+      display: block;
+      filter: drop-shadow(0 0 calc(6px + var(--voice-level) * 14px) rgba(56, 232, 255, 0.85));
+    }
+
+
+    /* Custom live Kick messages */
+    .kick-live-messages {
+      position: absolute;
+      top: 54px;
+      left: 18px;
+      right: 18px;
+      bottom: 42px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 9px;
+      overflow: hidden;
+      pointer-events: none;
+      padding: 8px 4px 4px;
+    }
+    .kick-chat-message {
+      flex: 0 0 auto;
+      max-width: 100%;
+      padding: 9px 12px;
+      border: 1px solid rgba(125, 249, 255, .16);
+      border-radius: 12px;
+      background: linear-gradient(100deg, rgba(4, 20, 40, .88), rgba(7, 37, 61, .72));
+      box-shadow: 0 5px 16px rgba(0,0,0,.2), inset 0 0 14px rgba(56,232,255,.035);
+      color: #e8fbff;
+      font: 500 14px/1.45 "Plus Jakarta Sans", sans-serif;
+      overflow-wrap: anywhere;
+      animation: kickMessageIn .24s ease-out both;
+      text-shadow: 0 1px 5px rgba(0,0,0,.5);
+    }
+    .kick-chat-message .kick-chat-user {
+      font-weight: 800;
+      margin-right: 7px;
+      text-shadow: 0 0 10px currentColor;
+    }
+    .kick-chat-message.is-old { opacity: .76; }
+    @keyframes kickMessageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kick-chat-connection {
+      position: absolute;
+      right: 20px;
+      top: 17px;
+      z-index: 8;
+      color: rgba(165,243,252,.65);
+      font: 700 8px "JetBrains Mono", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .kick-chat-connection.connected { color: #5df5bd; }
+    .kick-chat-connection.error { color: #ff9a9a; }
+
+    /* Sleek Panoramic Low-Height Rectangular Aquarium Below Chat */
+    .aquarium-column {
+      position: absolute;
+      left: 1232px;
+      top: 688px;
+      width: 636px;
+      height: 178px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 32, 62, 0.34) 0%,
+        rgba(10, 32, 62, 0.34) 30%,
+        rgba(14, 74, 118, 0.58) 32%,
+        rgba(8, 44, 84, 0.80) 76%,
+        rgba(4, 22, 48, 0.94) 100%
+      );
+      border: 2px solid rgba(125, 249, 255, calc(0.36 + var(--voice-level) * 0.24));
+      box-shadow:
+        0 18px 48px rgba(2, 10, 24, 0.58),
+        0 0 calc(18px + var(--voice-level) * 24px) rgba(56, 232, 255, 0.22),
+        inset 0 0 28px rgba(103, 232, 249, 0.12);
+      z-index: 3;
+    }
+
+    .aquarium-header-tag {
+      position: absolute;
+      top: 11px;
+      left: 18px;
+      z-index: 8;
+      font-family: "Syne", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e0faff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(4, 18, 38, 0.72);
+      border: 1px solid rgba(125, 249, 255, 0.3);
+      pointer-events: none;
+    }
+
+    .aquarium-telemetry-pill {
+      position: absolute;
+      top: 11px;
+      right: 18px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(186, 246, 255, 0.92);
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(4, 18, 38, 0.74);
+      border: 1px solid rgba(125, 249, 255, 0.28);
+      box-shadow: 0 0 12px rgba(56, 232, 255, 0.16);
+      pointer-events: none;
+    }
+
+    .telemetry-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--kelp-teal);
+      box-shadow: 0 0 8px var(--kelp-teal);
+      animation: beaconPulse 2.2s ease-in-out infinite;
+    }
+
+    .water-surface-group {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 46px;
+      height: 30px;
+      z-index: 6;
+      pointer-events: none;
+      transform: translateY(calc(var(--wave-boost) * -2.2px));
+      transition: transform 220ms ease-out;
+    }
+
+    .wave-band {
+      position: absolute;
+      left: -20%;
+      width: 140%;
+      height: 20px;
+      border-radius: 42% 58% 48% 52% / 65% 35% 65% 35%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(125, 249, 255, calc(0.42 + var(--wave-boost) * 0.28)),
+        rgba(56, 189, 248, 0.14) 70%,
+        transparent
+      );
+      animation: waveUndulate 5.2s ease-in-out infinite;
+    }
+
+    .wave-band.w2 {
+      top: 6px;
+      opacity: 0.65;
+      animation-duration: 6.6s;
+      animation-direction: reverse;
+    }
+
+    @keyframes waveUndulate {
+      0% { transform: translateX(-20px) translateY(calc(var(--voice-level) * -2.5px)) scaleY(0.95); }
+      50% { transform: translateX(20px) translateY(calc(var(--voice-level) * 2.5px)) scaleY(calc(1.06 + var(--wave-boost) * 0.14)); }
+      100% { transform: translateX(-20px) translateY(calc(var(--voice-level) * -2.5px)) scaleY(0.95); }
+    }
+
+    .tank-ray {
+      position: absolute;
+      top: 54px;
+      width: 90px;
+      height: 124px;
+      background: linear-gradient(180deg, rgba(165, 243, 252, 0.22), rgba(56, 232, 255, 0.02) 85%, transparent);
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: 2;
+      animation: tankRayPulse 6.5s ease-in-out infinite alternate;
+    }
+
+    .tank-ray.t1 { left: 105px; }
+    .tank-ray.t2 { left: 380px; width: 115px; animation-delay: -2.4s; }
+
+    @keyframes tankRayPulse {
+      0% { opacity: 0.35; transform: skewX(-3deg); }
+      100% { opacity: 0.75; transform: skewX(4deg); }
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(186, 230, 253, 0.72);
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(56, 232, 255, 0.12));
+      pointer-events: none;
+      z-index: 5;
+      animation: bubbleRise var(--b-dur, 6.5s) ease-in infinite;
+      animation-delay: var(--b-delay, 0s);
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+      15% { opacity: 0.82; }
+      85% { opacity: 0.75; }
+      100% { transform: translate3d(var(--b-drift, 12px), -122px, 0) scale(1.1); opacity: 0; }
+    }
+
+    .fish-svg {
+      overflow: visible;
+      filter: drop-shadow(0 3px 8px rgba(2, 12, 26, 0.45));
+    }
+
+    .fish-tail-wag {
+      transform-origin: 48px 20px;
+      animation: tailWag var(--wag-speed, 0.62s) ease-in-out infinite alternate;
+    }
+
+    @keyframes tailWag {
+      0% { transform: rotate(-9deg); }
+      100% { transform: rotate(9deg); }
+    }
+
+    /* Seabed Flora Strip + Bottom Animations */
+    .seabed-flora-strip {
+      position: absolute;
+      left: -24px;
+      right: -24px;
+      bottom: 0;
+      height: 204px;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+      transform: translate3d(calc(var(--parallax-x) * 0.9), 0, 0);
+      will-change: transform;
+    }
+
+    .seabed-sand-dune {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      bottom: -14px;
+      height: 86px;
+      background:
+        radial-gradient(ellipse at 20% 25%, rgba(56, 232, 255, 0.18), transparent 55%),
+        radial-gradient(ellipse at 75% 20%, rgba(20, 184, 166, 0.2), transparent 60%),
+        linear-gradient(180deg, #072844 0%, #031122 100%);
+      border-top: 1.5px solid rgba(125, 249, 255, calc(0.26 + var(--voice-level) * 0.22));
+      box-shadow: 0 -10px 34px rgba(20, 184, 166, calc(0.14 + var(--voice-level) * 0.18));
+    }
+
+    .kelp-blade {
+      position: absolute;
+      bottom: 34px;
+      transform-origin: bottom center;
+      animation: kelpSway var(--kelp-dur, 6.5s) ease-in-out infinite alternate;
+      animation-delay: var(--kelp-delay, 0s);
+      transition: filter 260ms ease, transform 260ms ease;
+    }
+
+    .kelp-blade.sonar-lit {
+      filter: drop-shadow(0 0 14px rgba(103, 232, 249, 0.95)) brightness(1.48);
+    }
+
+    @keyframes kelpSway {
+      0% { transform: rotate(calc(-6deg - var(--voice-level) * 3.5deg)) skewX(-2deg); }
+      50% { transform: rotate(2deg) skewX(1deg); }
+      100% { transform: rotate(calc(7deg + var(--voice-level) * 4deg)) skewX(2.5deg); }
+    }
+
+    .seabed-mote {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #a5f3fc 0%, rgba(56, 232, 255, 0) 75%);
+      box-shadow: 0 0 10px rgba(103, 232, 249, 0.65);
+      animation: moteDrift var(--m-dur, 7s) ease-in-out infinite alternate;
+      animation-delay: var(--m-delay, 0s);
+    }
+
+    @keyframes moteDrift {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0.35; }
+      100% { transform: translate(var(--mx, 18px), var(--my, -24px)) scale(1.15); opacity: calc(0.75 + var(--voice-level) * 0.25); }
+    }
+
+    .explorer-sub {
+      position: absolute;
+      bottom: 62px;
+      left: 0;
+      width: 240px;
+      height: 64px;
+      z-index: 4;
+      will-change: transform;
+      filter: drop-shadow(0 6px 16px rgba(2, 12, 28, 0.65));
+    }
+
+    .sub-spotlight-cone {
+      position: absolute;
+      left: 88px;
+      top: -12px;
+      width: 165px;
+      height: 88px;
+      background: linear-gradient(
+        90deg,
+        rgba(165, 243, 252, 0.34) 0%,
+        rgba(56, 232, 255, 0.12) 55%,
+        rgba(56, 232, 255, 0) 100%
+      );
+      clip-path: polygon(0 44%, 100% 6%, 100% 94%, 0 56%);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .sub-propeller {
+      transform-origin: 14px 32px;
+      animation: propSpin 0.25s linear infinite;
+    }
+
+    @keyframes propSpin {
+      0% { transform: scaleY(1); }
+      50% { transform: scaleY(0.25); }
+      100% { transform: scaleY(1); }
+    }
+
+    .sub-trail-bubble {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(165, 243, 252, 0.78);
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(56, 232, 255, 0.15));
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .geothermal-vent {
+      position: absolute;
+      bottom: 36px;
+      width: 64px;
+      height: 22px;
+      z-index: 3;
+    }
+
+    .vent-fissure-glow {
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      right: 10px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, #a5f3fc 0%, #38e8ff 45%, transparent 80%);
+      box-shadow: 0 0 18px rgba(56, 232, 255, 0.85);
+      opacity: calc(0.45 + var(--voice-level) * 0.5);
+      animation: ventPulse 2.6s ease-in-out infinite alternate;
+    }
+
+    .vent-thermal-shimmer {
+      position: absolute;
+      bottom: 4px;
+      left: 14px;
+      width: 36px;
+      height: 110px;
+      background: linear-gradient(180deg, transparent 0%, rgba(103, 232, 249, 0.14) 65%, rgba(165, 243, 252, 0.3) 100%);
+      filter: blur(7px);
+      border-radius: 50% 50% 20% 20%;
+      animation: shimmerRise 3.4s ease-in-out infinite;
+    }
+
+    @keyframes ventPulse {
+      0% { transform: scaleX(0.85); opacity: 0.4; }
+      100% { transform: scaleX(1.2); opacity: 0.95; }
+    }
+
+    @keyframes shimmerRise {
+      0% { transform: translateY(6px) scaleX(0.9); opacity: 0.25; }
+      50% { transform: translateY(-6px) scaleX(1.12); opacity: 0.65; }
+      100% { transform: translateY(-16px) scaleX(0.95); opacity: 0.15; }
+    }
+
+    .vent-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 10%, #67e8f9 65%, rgba(56, 232, 255, 0.2) 100%);
+      box-shadow: 0 0 8px rgba(56, 232, 255, 0.7);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .seabed-sonar-beam {
+      position: absolute;
+      bottom: 0;
+      top: 24px;
+      width: 140px;
+      left: -160px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(56, 232, 255, 0.04) 45%,
+        rgba(140, 245, 255, 0.38) 92%,
+        rgba(224, 253, 255, 0.85) 98%,
+        transparent 100%
+      );
+      border-right: 2px solid rgba(165, 243, 252, 0.75);
+      filter: blur(1px);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Bottom Edge Live Stream Telemetry Bar */
+    .bottom-telemetry-dock {
+      position: absolute;
+      left: 52px;
+      right: 52px;
+      bottom: 14px;
+      height: 36px;
+      border-radius: 14px;
+      background: linear-gradient(
+        90deg,
+        rgba(3, 15, 32, 0.92) 0%,
+        rgba(6, 26, 52, 0.88) 50%,
+        rgba(3, 15, 32, 0.92) 100%
+      );
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(125, 249, 255, calc(0.28 + var(--voice-level) * 0.24));
+      box-shadow:
+        0 8px 24px rgba(1, 6, 16, 0.7),
+        0 0 calc(10px + var(--voice-level) * 16px) rgba(56, 232, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 16px;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .telemetry-left-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .kick-badge-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(56, 232, 255, 0.14);
+      border: 1px solid rgba(125, 249, 255, 0.3);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--cyan-bright);
+    }
+
+    .kick-badge-mini.is-live {
+      background: rgba(83, 252, 24, 0.14);
+      border-color: rgba(83, 252, 24, 0.45);
+      color: #bbf7d0;
+    }
+
+    .telemetry-slide-stage {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .telemetry-slide-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", "Plus Jakarta Sans", monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e0faff;
+      white-space: nowrap;
+      transition: opacity 320ms ease, transform 320ms ease;
+    }
+
+    .telemetry-slide-item.is-switching {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .telemetry-key {
+      color: var(--cyan-neon);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+    }
+
+    .telemetry-right-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(186, 246, 255, 0.88);
+    }
+
+    .telemetry-stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: rgba(12, 38, 70, 0.55);
+      border: 1px solid rgba(125, 249, 255, 0.2);
+    }
+
+    .telemetry-progress-line {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue-electric), var(--cyan-neon), #ffffff);
+      box-shadow: 0 0 10px var(--cyan-neon);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <div id="overlay-canvas-1080">
+      <!-- Ambient Ocean Parallax Layer -->
+      <div class="ambient-layer" id="ambient-layer">
+        <div class="parallax-rays-layer">
+          <div class="light-ray r1"></div>
+          <div class="light-ray r2"></div>
+          <div class="light-ray r3"></div>
+        </div>
+        <div class="parallax-orbs-layer" id="parallax-orbs-layer"></div>
+      </div>
+
+      <!-- Bioluminescent Jellyfish Layer -->
+      <div class="jellyfish-layer" id="jellyfish-layer" aria-hidden="true"></div>
+
+      <!-- Main Webcam Stage -->
+      <section class="main-stage-frame" aria-label="Dr. Mahi Webcam Stage">
+        <div class="rim-orbit-track">
+          <div class="rim-orbit-beam"></div>
+        </div>
+        <div class="main-inner-border"></div>
+
+        <header class="vitals-header">
+          <div class="brand-cluster">
+            <div class="avatar-sonar-wrapper">
+              <span class="avatar-sonar-wave"></span>
+              <span class="avatar-sonar-wave w2"></span>
+              <span class="avatar-sonar-wave w3"></span>
+              <div class="avatar-ring" id="dr-mahi-avatar-ring">
+                <img
+                  class="avatar-img"
+                  src="https://files.kick.com/images/user/19064315/profile_image/conversion/44618023-f0db-418e-bb72-4516e7d14605-fullsize.webp"
+                  alt="Dr. Mahi Profile"
+                  referrerpolicy="no-referrer"
+                  onerror="document.getElementById('dr-mahi-avatar-ring').classList.add('is-fallback')"
+                />
+                <span class="avatar-fallback">DM</span>
+              </div>
+            </div>
+
+            <span class="live-beacon"></span>
+            <div>
+              <div class="brand-title">DR. MAHI • JUST CHATTING</div>
+              <div class="brand-sub">OCEANIC VITALS &amp; LOUNGE</div>
+            </div>
+          </div>
+
+          <div class="vitals-audio-cluster">
+            <div class="ecg-monitor-box" aria-hidden="true">
+              <canvas id="ecg-canvas" width="316" height="68"></canvas>
+              <div class="bpm-readout">
+                <span class="bpm-value" id="bpm-value">74</span>
+                <span class="bpm-unit">BPM</span>
+              </div>
+            </div>
+
+            <div class="voice-bars" id="voice-bars" aria-hidden="true">
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+              <span class="v-bar"></span>
+            </div>
+
+            <div class="chill-pill" id="vitals-mode-pill">CHILL MODE</div>
+          </div>
+        </header>
+      </section>
+
+      <!-- Broadcast News Ticker Bar -->
+      <div class="webcam-ticker-bar" aria-label="Broadcast News Ticker">
+        <div class="ticker-badge">
+          <span class="ticker-pulse-dot"></span>
+          <span>DR. MAHI LIVE</span>
+        </div>
+        <div class="ticker-viewport">
+          <div class="ticker-track" id="ticker-track"></div>
+        </div>
+        <div class="kick-status-pill" id="kick-status-pill" title="Kick Channel: kick.com/dr-mahi">
+          <span class="kick-dot"></span>
+          <span id="kick-status-text">KICK • DR-MAHI</span>
+        </div>
+      </div>
+
+      <!-- Dual Clocks (Sweden & Simplified Tricolor Iran Flag) -->
+      <aside class="dual-clock-widget" aria-label="Sweden and Iran Digital Clocks">
+        <div class="clock-card">
+          <div class="flag-frame" title="Sweden Flag">
+            <svg viewBox="0 0 64 40" width="44" height="30" aria-label="Sweden Flag">
+              <rect width="64" height="40" fill="#006AA7" />
+              <rect x="18" width="8" height="40" fill="#FECC00" />
+              <rect y="16" width="64" height="8" fill="#FECC00" />
+            </svg>
+          </div>
+          <div class="clock-readout">
+            <span class="clock-digits" id="clock-sweden">--:--:--</span>
+            <span class="clock-label">LOCAL TIME</span>
+          </div>
+        </div>
+
+        <div class="clock-divider"></div>
+
+        <div class="clock-card">
+          <div class="flag-frame" title="Iran Flag">
+            <svg viewBox="0 0 64 40" width="44" height="30" aria-label="Iran Flag">
+              <rect width="64" height="13.4" y="0" fill="#239F40" />
+              <rect width="64" height="13.2" y="13.4" fill="#FFFFFF" />
+              <rect width="64" height="13.4" y="26.6" fill="#DA0000" />
+            </svg>
+          </div>
+          <div class="clock-readout">
+            <span class="clock-digits" id="clock-iran">--:--:--</span>
+            <span class="clock-label">TEHRAN TIME</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Enlarged Chat Frame with Native Live Kick Chat (Cloudflare Pages Function + Direct Fallback) -->
+      <aside class="horizontal-chat-frame" id="horizontal-chat-frame" aria-label="Chat Space Container">
+        <div class="chat-rim-orbit-track">
+          <div class="chat-rim-orbit-beam"></div>
+        </div>
+
+        <div class="chat-top-bar">
+          <div class="h-chat-tag">KICK LIVE CHAT</div>
+        </div>
+        <div class="kick-chat-connection" id="kick-chat-connection">CONNECTING</div>
+        <div class="kick-live-messages" id="kick-live-messages" aria-live="polite" aria-label="Live Kick chat messages"></div>
+
+        <div class="chat-voice-ripple-wrap" aria-hidden="true">
+          <canvas id="chat-ripple-canvas" width="1192" height="48"></canvas>
+        </div>
+      </aside>
+
+      <!-- Sleek Low-Height Panoramic Rectangular Aquarium Below Chat -->
+      <aside class="aquarium-column" id="aquarium-column" aria-label="Oceanic Aquarium">
+        <div class="aquarium-header-tag">AQUARIUM</div>
+        <div class="aquarium-telemetry-pill" id="aquarium-telemetry-pill">
+          <span class="telemetry-dot"></span>
+          <span id="telemetry-readout">8 FISH • DEPTH -140m • CALM</span>
+        </div>
+
+        <div class="tank-ray t1"></div>
+        <div class="tank-ray t2"></div>
+
+        <div class="water-surface-group">
+          <div class="wave-band"></div>
+          <div class="wave-band w2"></div>
+        </div>
+
+        <div id="aquarium-fauna"></div>
+      </aside>
+
+      <!-- Seabed Strip -->
+      <div class="seabed-flora-strip" id="seabed-flora-strip" aria-hidden="true">
+        <div class="seabed-sonar-beam" id="seabed-sonar-beam"></div>
+        <div class="seabed-sand-dune"></div>
+      </div>
+
+      <!-- Bottom Edge Live Kick Stream Telemetry Bar -->
+      <footer class="bottom-telemetry-dock" aria-label="Live Kick Stream Telemetry">
+        <div class="telemetry-left-brand">
+          <span class="kick-badge-mini" id="dock-kick-badge">KICK.COM/DR-MAHI</span>
+        </div>
+
+        <div class="telemetry-slide-stage">
+          <div class="telemetry-slide-item" id="telemetry-slide-item">
+            <span class="telemetry-key">STATUS</span>
+            <span>DEEP OCEAN LOUNGE • READY FOR CHAT</span>
+          </div>
+        </div>
+
+        <div class="telemetry-right-stats">
+          <div class="telemetry-stat-chip">
+            <span class="telemetry-key">CAT</span>
+            <span id="dock-category">JUST CHATTING</span>
+          </div>
+          <div class="telemetry-stat-chip">
+            <span class="telemetry-key">UPTIME</span>
+            <span id="dock-uptime">00:00:00</span>
+          </div>
+          <div class="telemetry-stat-chip">
+            <span class="telemetry-key">VIEWERS</span>
+            <span id="dock-viewers">LOUNGE</span>
+          </div>
+        </div>
+
+        <div class="telemetry-progress-line" id="telemetry-progress-line"></div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+
+    /* Custom Kick chat via the Cloudflare Worker relay */
+    (function initKickLiveChat() {
+      const RELAY_URL = "wss://dr-mahi-kick-chat.themorix4.workers.dev/ws";
+      const list = document.getElementById("kick-live-messages");
+      const status = document.getElementById("kick-chat-connection");
+      if (!list || !status) return;
+
+      let socket = null;
+      let retryDelay = 3000;
+      let retryTimer = null;
+      const seen = new Set();
+
+      function setStatus(label, state) {
+        status.textContent = label;
+        status.className = "kick-chat-connection" + (state ? " " + state : "");
+      }
+
+      function addMessage(message) {
+        if (!message || message.type !== "chat") return;
+        const id = String(message.id || "");
+        if (id && seen.has(id)) return;
+        if (id) {
+          seen.add(id);
+          if (seen.size > 300) seen.clear();
+        }
+
+        const row = document.createElement("div");
+        row.className = "kick-chat-message";
+        const user = document.createElement("span");
+        user.className = "kick-chat-user";
+        user.textContent = String(message.username || "Viewer");
+        const color = String(message.color || "#8cf5ff");
+        user.style.color = /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#8cf5ff";
+        const content = document.createElement("span");
+        content.textContent = String(message.content || "");
+        row.append(user, content);
+        list.appendChild(row);
+
+        while (list.children.length > 7) list.removeChild(list.firstElementChild);
+        [...list.children].forEach((el, index) => el.classList.toggle("is-old", index < list.children.length - 2));
+      }
+
+      function connect() {
+        clearTimeout(retryTimer);
+        setStatus("CONNECTING", "");
+        try {
+          socket = new WebSocket(RELAY_URL);
+        } catch (_error) {
+          setStatus("CONNECTION ERROR", "error");
+          retryTimer = setTimeout(connect, retryDelay);
+          return;
+        }
+
+        socket.addEventListener("open", () => {
+          retryDelay = 3000;
+          setStatus("RELAY ONLINE", "connected");
+        });
+        socket.addEventListener("message", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === "status") {
+              if (data.status === "connected") setStatus("KICK CONNECTED", "connected");
+              else if (data.status === "error") setStatus("KICK ERROR", "error");
+              else setStatus("CONNECTING TO KICK", "");
+            } else if (data.type === "chat") {
+              addMessage(data);
+            }
+          } catch (_error) { /* Ignore malformed relay frames */ }
+        });
+        socket.addEventListener("error", () => setStatus("RELAY ERROR", "error"));
+        socket.addEventListener("close", () => {
+          setStatus("RECONNECTING", "error");
+          retryTimer = setTimeout(connect, retryDelay);
+          retryDelay = Math.min(20000, Math.round(retryDelay * 1.6));
+        });
+      }
+
+      connect();
+    })();
+
+    window.DR_MAHI_STATE = {
+      voiceEnergy: 0.18,
+      jumpTriggerPending: false,
+      waveBoost: 0,
+      targetFishCount: 8,
+      activeFishCount: 8,
+      openedAt: Date.now(),
+      kickData: {
+        isLive: false,
+        title: "DEEP OCEAN CHILL & LATE NIGHT TALKS",
+        category: "JUST CHATTING",
+        viewers: 0,
+        startedAt: null,
+        chatroomId: null
+      }
+    };
+
+    function fitOverlayToViewport() {
+      const canvas = document.getElementById("overlay-canvas-1080");
+      if (!canvas) return;
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      canvas.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener("resize", fitOverlayToViewport);
+    fitOverlayToViewport();
+
+    /* Live Kick API Integration (kick.com/dr-mahi) + Viewer-to-Fish Sync */
+    (function initKickTelemetryAndTicker() {
+      const track = document.getElementById("ticker-track");
+      const pill = document.getElementById("kick-status-pill");
+      const statusText = document.getElementById("kick-status-text");
+
+      const dockBadge = document.getElementById("dock-kick-badge");
+      const dockCategory = document.getElementById("dock-category");
+      const dockUptime = document.getElementById("dock-uptime");
+      const dockViewers = document.getElementById("dock-viewers");
+      const slideItem = document.getElementById("telemetry-slide-item");
+      const progressLine = document.getElementById("telemetry-progress-line");
+
+      const baseLines = [
+        "DR. MAHI IS LIVE IN JUST CHATTING",
+        "DEEP OCEAN CHILL VIBES",
+        "GRAB A DRINK & JOIN THE CONVERSATION",
+        "VITALS LOCKED IN • GOOD ENERGY ONLY",
+        "AQUARIUM THERAPY & LATE NIGHT TALKS"
+      ];
+
+      function renderTickerLines(lines) {
+        if (!track) return;
+        track.innerHTML = "";
+        for (let copy = 0; copy < 2; copy++) {
+          const seg = document.createElement("div");
+          seg.className = "ticker-segment";
+          seg.innerHTML = lines
+            .map((txt) => `<span>${txt}</span><span class="ticker-sep">✦</span>`)
+            .join("");
+          track.appendChild(seg);
+        }
+      }
+
+      renderTickerLines(baseLines);
+
+      function sanitizeText(str) {
+        if (!str) return "";
+        return String(str).replace(/[<>&"']/g, "").trim();
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const secs = String(totalSec % 60).padStart(2, "0");
+        return `${hrs}:${mins}:${secs}`;
+      }
+
+      const sessionStartFallback = Date.now();
+
+      setInterval(() => {
+        if (!dockUptime) return;
+        const kd = window.DR_MAHI_STATE.kickData;
+        const origin = kd.isLive && kd.startedAt ? kd.startedAt : sessionStartFallback;
+        dockUptime.textContent = formatDuration(Date.now() - origin);
+      }, 1000);
+
+      async function fetchKickChannelStatus() {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 7000);
+          const response = await fetch("https://kick.com/api/v2/channels/dr-mahi", {
+            signal: controller.signal,
+            headers: { Accept: "application/json" }
+          });
+          clearTimeout(timeout);
+
+          if (!response.ok) return;
+          const data = await response.json();
+
+          if (data && data.chatroom && data.chatroom.id) {
+            window.DR_MAHI_STATE.kickData.chatroomId = data.chatroom.id;
+          }
+
+          const livestream = data && data.livestream;
+
+          if (livestream && livestream.is_live) {
+            const viewers = Math.max(0, Number(livestream.viewer_count || 0));
+            const title = sanitizeText(livestream.session_title) || "JUST CHATTING WITH DR. MAHI";
+            const category =
+              livestream.categories && livestream.categories[0]
+                ? sanitizeText(livestream.categories[0].name).toUpperCase()
+                : "JUST CHATTING";
+            const startedAt = livestream.created_at ? Date.parse(livestream.created_at) : null;
+
+            window.DR_MAHI_STATE.kickData = {
+              ...window.DR_MAHI_STATE.kickData,
+              isLive: true,
+              title: title.toUpperCase(),
+              category,
+              viewers,
+              startedAt: Number.isFinite(startedAt) ? startedAt : null
+            };
+
+            window.DR_MAHI_STATE.targetFishCount = Math.max(1, Math.min(48, viewers));
+
+            if (pill) pill.classList.add("is-live");
+            if (statusText) statusText.textContent = `LIVE • ${viewers.toLocaleString()} WATCHING`;
+            if (dockBadge) {
+              dockBadge.classList.add("is-live");
+              dockBadge.textContent = "LIVE ON KICK";
+            }
+            if (dockCategory) dockCategory.textContent = category;
+            if (dockViewers) dockViewers.textContent = viewers.toLocaleString();
+
+            renderTickerLines([
+              `NOW STREAMING: ${title.toUpperCase()}`,
+              `CATEGORY: ${category} • ${viewers.toLocaleString()} VIEWERS`,
+              ...baseLines
+            ]);
+          } else {
+            window.DR_MAHI_STATE.kickData.isLive = false;
+            window.DR_MAHI_STATE.targetFishCount = 8;
+            if (pill) pill.classList.remove("is-live");
+            if (statusText) statusText.textContent = "KICK.COM/DR-MAHI";
+            if (dockBadge) {
+              dockBadge.classList.remove("is-live");
+              dockBadge.textContent = "KICK.COM/DR-MAHI";
+            }
+            if (dockCategory) dockCategory.textContent = "JUST CHATTING";
+            if (dockViewers) dockViewers.textContent = "LOUNGE";
+            renderTickerLines(baseLines);
+          }
+        } catch (_err) {
+          /* Graceful fallback */
+        }
+      }
+
+      fetchKickChannelStatus();
+      setInterval(fetchKickChannelStatus, 30000);
+
+      let slideIdx = 0;
+      const slideDurationMs = 6000;
+      let slideStartMs = performance.now();
+
+      function getCurrentSlides() {
+        const kd = window.DR_MAHI_STATE.kickData;
+        return [
+          {
+            key: kd.isLive ? "LIVE STREAM" : "CHANNEL",
+            val: kd.isLive ? kd.title : "DR. MAHI OCEANIC JUST CHATTING LOUNGE"
+          },
+          {
+            key: "CATEGORY",
+            val: `${kd.category} • INTERACTIVE AQUARIUM & BIOMETRICS`
+          },
+          {
+            key: "COMMUNITY",
+            val: kd.isLive
+              ? `${kd.viewers.toLocaleString()} VIEWERS SWIMMING IN THE AQUARIUM`
+              : "FOLLOW AT KICK.COM/DR-MAHI FOR LIVE NOTIFICATIONS"
+          }
+        ];
+      }
+
+      function applySlide(idx) {
+        if (!slideItem) return;
+        const slides = getCurrentSlides();
+        const item = slides[idx % slides.length];
+        slideItem.classList.add("is-switching");
+        setTimeout(() => {
+          slideItem.innerHTML = `<span class="telemetry-key">${item.key}</span><span>${item.val}</span>`;
+          slideItem.classList.remove("is-switching");
+        }, 220);
+      }
+
+      applySlide(0);
+
+      function updateTelemetryBarProgress(now) {
+        const elapsed = now - slideStartMs;
+        const pct = Math.min(100, (elapsed / slideDurationMs) * 100);
+        if (progressLine) progressLine.style.width = `${pct.toFixed(1)}%`;
+
+        if (elapsed >= slideDurationMs) {
+          slideStartMs = now;
+          slideIdx = (slideIdx + 1) % 3;
+          applySlide(slideIdx);
+        }
+        requestAnimationFrame(updateTelemetryBarProgress);
+      }
+
+      requestAnimationFrame(updateTelemetryBarProgress);
+    })();
+
+    /* Dual Clocks (Sweden & Iran) */
+    (function initDualClocks() {
+      const swedenEl = document.getElementById("clock-sweden");
+      const iranEl = document.getElementById("clock-iran");
+
+      const swedenFormatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Stockholm",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+
+      const iranFormatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tehran",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+
+      function tickClocks() {
+        const now = new Date();
+        if (swedenEl) swedenEl.textContent = swedenFormatter.format(now);
+        if (iranEl) iranEl.textContent = iranFormatter.format(now);
+      }
+
+      tickClocks();
+      setInterval(tickClocks, 500);
+    })();
+
+    /* Ocean Scene, Jellyfish, Seabed Flora, Geothermal Vents, Submarine, Sonar Sweep */
+    (function initOceanAndSeabedAnimations() {
+      const ambient = document.getElementById("ambient-layer");
+      const orbsLayer = document.getElementById("parallax-orbs-layer");
+      const jellyLayer = document.getElementById("jellyfish-layer");
+      const fauna = document.getElementById("aquarium-fauna");
+      const seabed = document.getElementById("seabed-flora-strip");
+      const sonarBeam = document.getElementById("seabed-sonar-beam");
+
+      [
+        { left: "14%", top: "22%", size: 220, dur: "10s", dx: "32px", dy: "-18px" },
+        { left: "44%", top: "54%", size: 260, dur: "12s", dx: "-28px", dy: "-22px" },
+        { left: "78%", top: "68%", size: 200, dur: "9.5s", dx: "22px", dy: "16px" }
+      ].forEach((cfg) => {
+        const orb = document.createElement("div");
+        orb.className = "caustic-orb";
+        orb.style.left = cfg.left;
+        orb.style.top = cfg.top;
+        orb.style.width = `${cfg.size}px`;
+        orb.style.height = `${cfg.size}px`;
+        orb.style.setProperty("--dur", cfg.dur);
+        orb.style.setProperty("--dx", cfg.dx);
+        orb.style.setProperty("--dy", cfg.dy);
+        (orbsLayer || ambient).appendChild(orb);
+      });
+
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        const size = 2.8 + (i % 4) * 1.3;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${(i * 4.1 + (i % 3) * 1.8) % 98}%`;
+        flake.style.setProperty("--fall-dur", `${12 + (i % 6) * 2.2}s`);
+        flake.style.setProperty("--fall-delay", `${-(i * 1.1)}s`);
+        flake.style.setProperty("--sway", `${(i % 2 === 0 ? 1 : -1) * (24 + (i % 5) * 10)}px`);
+        flake.style.setProperty("--flake-opacity", `${0.3 + (i % 4) * 0.14}`);
+        ambient.appendChild(flake);
+      }
+
+      if (jellyLayer) {
+        const jellies = [
+          { left: 26, top: 825, size: 52, color: "#38e8ff", core: "#e0fdff", dur: "9.5s", pulse: "3.3s", delay: "0s" },
+          { left: 640, top: 842, size: 44, color: "#2dd4bf", core: "#ccfbf1", dur: "11s", pulse: "3.9s", delay: "-1.7s" },
+          { left: 1175, top: 790, size: 56, color: "#60a5fa", core: "#dbeafe", dur: "10.2s", pulse: "3.1s", delay: "-2.5s" }
+        ];
+
+        jellies.forEach((j) => {
+          const unit = document.createElement("div");
+          unit.className = "jellyfish-unit";
+          unit.style.left = `${j.left}px`;
+          unit.style.top = `${j.top}px`;
+          unit.style.width = `${j.size}px`;
+          unit.style.height = `${j.size * 1.45}px`;
+          unit.style.setProperty("--j-float-dur", j.dur);
+          unit.style.setProperty("--j-pulse-dur", j.pulse);
+          unit.style.setProperty("--j-delay", j.delay);
+          unit.innerHTML = `
+            <svg viewBox="0 0 60 88" width="${j.size}" height="${j.size * 1.45}" aria-hidden="true">
+              <g class="jelly-tentacles" stroke="${j.color}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.72">
+                <path d="M 18 38 Q 14 56 20 74" />
+                <path d="M 26 40 Q 30 60 24 82" />
+                <path d="M 34 40 Q 30 60 36 82" />
+                <path d="M 42 38 Q 46 56 40 74" />
+              </g>
+              <g class="jelly-bell">
+                <path d="M 10 38 C 10 14, 50 14, 50 38 C 42 42, 18 42, 10 38 Z" fill="${j.color}" fill-opacity="0.28" stroke="${j.color}" stroke-width="1.5" />
+                <ellipse class="jelly-glow-core" cx="30" cy="28" rx="11" ry="7" fill="${j.core}" />
+              </g>
+            </svg>
+          `;
+          jellyLayer.appendChild(unit);
+        });
+      }
+
+      for (let b = 0; b < 22; b++) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        const bSize = 4 + (b % 3) * 1.8;
+        bubble.style.width = `${bSize}px`;
+        bubble.style.height = `${bSize}px`;
+        bubble.style.left = `${24 + ((b * 31) % 590)}px`;
+        bubble.style.setProperty("--b-dur", `${4.4 + (b % 5) * 1.0}s`);
+        bubble.style.setProperty("--b-delay", `${-(b * 0.45)}s`);
+        bubble.style.setProperty("--b-drift", `${(b % 2 === 0 ? 1 : -1) * (6 + (b % 4) * 3)}px`);
+        fauna.appendChild(bubble);
+      }
+
+      const kelpPlacements = [
+        { left: 54, h: 128, w: 32, color: "#0d9488", dur: "6.4s", delay: "0s" },
+        { left: 108, h: 156, w: 36, color: "#14b8a6", dur: "7.8s", delay: "-1.5s" },
+        { left: 185, h: 108, w: 28, color: "#0284c7", dur: "5.9s", delay: "-2.8s" },
+        { left: 290, h: 142, w: 34, color: "#0d9488", dur: "7.2s", delay: "-0.9s" },
+        { left: 440, h: 122, w: 30, color: "#0ea5e9", dur: "6.8s", delay: "-3.4s" },
+        { left: 590, h: 164, w: 38, color: "#14b8a6", dur: "8.1s", delay: "-2.1s" },
+        { left: 770, h: 118, w: 30, color: "#0d9488", dur: "6.2s", delay: "-1.2s" },
+        { left: 950, h: 150, w: 36, color: "#0284c7", dur: "7.5s", delay: "-4.0s" },
+        { left: 1120, h: 126, w: 32, color: "#14b8a6", dur: "6.6s", delay: "-2.6s" },
+        { left: 1290, h: 146, w: 34, color: "#0d9488", dur: "7.4s", delay: "-1.8s" },
+        { left: 1480, h: 116, w: 30, color: "#0ea5e9", dur: "6.1s", delay: "-3.1s" },
+        { left: 1670, h: 158, w: 36, color: "#14b8a6", dur: "7.9s", delay: "-0.7s" },
+        { left: 1835, h: 132, w: 32, color: "#0d9488", dur: "6.7s", delay: "-2.3s" }
+      ];
+
+      const kelpNodes = [];
+      kelpPlacements.forEach((k) => {
+        const blade = document.createElement("div");
+        blade.className = "kelp-blade";
+        blade.style.left = `${k.left}px`;
+        blade.style.width = `${k.w}px`;
+        blade.style.height = `${k.h}px`;
+        blade.style.setProperty("--kelp-dur", k.dur);
+        blade.style.setProperty("--kelp-delay", k.delay);
+
+        blade.innerHTML = `
+          <svg viewBox="0 0 36 160" width="${k.w}" height="${k.h}" aria-hidden="true">
+            <path
+              d="M 18 160 C 6 122, 30 96, 15 62 C 4 36, 26 16, 18 2 C 25 22, 10 42, 22 72 C 33 102, 12 128, 18 160 Z"
+              fill="${k.color}"
+              opacity="0.76"
+            />
+          </svg>
+        `;
+        seabed.appendChild(blade);
+        kelpNodes.push({ el: blade, x: k.left });
+      });
+
+      for (let m = 0; m < 18; m++) {
+        const mote = document.createElement("div");
+        mote.className = "seabed-mote";
+        const size = 3.5 + (m % 3) * 2;
+        mote.style.width = `${size}px`;
+        mote.style.height = `${size}px`;
+        mote.style.left = `${(m * 106 + 40) % 1880}px`;
+        mote.style.bottom = `${38 + ((m * 19) % 105)}px`;
+        mote.style.setProperty("--m-dur", `${5.5 + (m % 4) * 1.4}s`);
+        mote.style.setProperty("--m-delay", `${-(m * 0.7)}s`);
+        mote.style.setProperty("--mx", `${(m % 2 === 0 ? 1 : -1) * 20}px`);
+        mote.style.setProperty("--my", `${-16 - (m % 3) * 8}px`);
+        seabed.appendChild(mote);
+      }
+
+      const ventPositions = [355, 985, 1580];
+      const ventBubbles = [];
+
+      ventPositions.forEach((vx, idx) => {
+        const vent = document.createElement("div");
+        vent.className = "geothermal-vent";
+        vent.style.left = `${vx}px`;
+        vent.innerHTML = `
+          <div class="vent-thermal-shimmer"></div>
+          <div class="vent-fissure-glow"></div>
+        `;
+        seabed.appendChild(vent);
+
+        for (let b = 0; b < 7; b++) {
+          const vb = document.createElement("div");
+          vb.className = "vent-bubble";
+          const sz = 4 + (b % 3) * 2.2;
+          vb.style.width = `${sz}px`;
+          vb.style.height = `${sz}px`;
+          vb.style.opacity = "0";
+          seabed.appendChild(vb);
+          ventBubbles.push({
+            el: vb,
+            baseX: vx + 22 + (b % 4) * 5,
+            x: vx + 28,
+            y: 42,
+            vy: 38 + (b % 3) * 14,
+            phase: idx * 2.1 + b * 0.85,
+            age: b * 0.55,
+            maxAge: 2.6 + (b % 3) * 0.6
+          });
+        }
+      });
+
+      const subEl = document.createElement("div");
+      subEl.className = "explorer-sub";
+      subEl.innerHTML = `
+        <div class="sub-spotlight-cone"></div>
+        <svg viewBox="0 0 110 64" width="110" height="64" aria-hidden="true">
+          <rect x="24" y="20" width="54" height="24" rx="12" fill="rgba(12, 52, 92, 0.78)" stroke="#67e8f9" stroke-width="1.6" />
+          <path d="M 68 21 A 11 11 0 0 1 68 43 Z" fill="rgba(165, 243, 252, 0.42)" stroke="#e0fdff" stroke-width="1.4" />
+          <path d="M 42 20 L 45 11 L 57 11 L 60 20 Z" fill="rgba(14, 74, 118, 0.85)" stroke="#38e8ff" stroke-width="1.4" />
+          <line x1="51" y1="11" x2="51" y2="5" stroke="#8cf5ff" stroke-width="1.6" />
+          <circle cx="51" cy="5" r="2" fill="#38e8ff" />
+          <rect x="17" y="28" width="7" height="8" rx="2" fill="#0284c7" />
+          <g class="sub-propeller">
+            <rect x="12" y="21" width="3" height="22" rx="1.5" fill="#8cf5ff" />
+          </g>
+          <circle cx="80" cy="32" r="3" fill="#ffffff" />
+        </svg>
+      `;
+      seabed.appendChild(subEl);
+
+      const subTrailBubbles = [];
+      for (let tb = 0; tb < 8; tb++) {
+        const el = document.createElement("div");
+        el.className = "sub-trail-bubble";
+        const sz = 4 + (tb % 3) * 2;
+        el.style.width = `${sz}px`;
+        el.style.height = `${sz}px`;
+        el.style.opacity = "0";
+        seabed.appendChild(el);
+        subTrailBubbles.push({ el, x: 0, y: 0, age: 99 });
+      }
+
+      let subX = 140;
+      let subDir = 1;
+      let subBubbleTimer = 0;
+      let subTrailIdx = 0;
+      let sonarX = -160;
+      let lastSeabedTime = performance.now();
+
+      function animateSeabedSystems(now) {
+        const dt = Math.min(0.05, (now - lastSeabedTime) / 1000);
+        lastSeabedTime = now;
+        const voice = window.DR_MAHI_STATE.voiceEnergy || 0.18;
+
+        const subSpeed = 34 + voice * 18;
+        subX += subDir * subSpeed * dt;
+        if (subX > 1720) {
+          subX = 1720;
+          subDir = -1;
+        } else if (subX < 90) {
+          subX = 90;
+          subDir = 1;
+        }
+        const subBobY = Math.sin(now * 0.0022) * 4;
+        const subScaleX = subDir === 1 ? 1 : -1;
+        subEl.style.transform = `translate3d(${subX.toFixed(1)}px, ${subBobY.toFixed(1)}px, 0) scaleX(${subScaleX})`;
+
+        subBubbleTimer += dt;
+        if (subBubbleTimer >= 0.42) {
+          subBubbleTimer = 0;
+          const b = subTrailBubbles[subTrailIdx % subTrailBubbles.length];
+          subTrailIdx++;
+          b.x = subDir === 1 ? subX + 12 : subX + 225;
+          b.y = 88 - subBobY;
+          b.age = 0;
+        }
+
+        subTrailBubbles.forEach((b) => {
+          b.age += dt;
+          if (b.age < 1.8) {
+            const py = b.y + b.age * 36;
+            const px = b.x + Math.sin(b.age * 5) * 6;
+            const alpha = Math.max(0, (1 - b.age / 1.8) * 0.8);
+            b.el.style.opacity = alpha.toFixed(2);
+            b.el.style.transform = `translate3d(${px.toFixed(1)}px, ${-py.toFixed(1)}px, 0)`;
+          } else {
+            b.el.style.opacity = "0";
+          }
+        });
+
+        const ventSpeedBoost = 1 + voice * 1.15;
+        ventBubbles.forEach((vb) => {
+          vb.age += dt * ventSpeedBoost;
+          if (vb.age >= vb.maxAge) {
+            vb.age = 0;
+          }
+          const progress = vb.age / vb.maxAge;
+          const curY = 42 + progress * 128;
+          const curX = vb.baseX + Math.sin(now * 0.004 + vb.phase) * 9;
+          const alpha = progress < 0.15 ? progress / 0.15 : Math.max(0, 1 - (progress - 0.15) / 0.85);
+          vb.el.style.opacity = (alpha * (0.65 + voice * 0.35)).toFixed(2);
+          vb.el.style.transform = `translate3d(${curX.toFixed(1)}px, ${-curY.toFixed(1)}px, 0) scale(${(0.75 + progress * 0.5).toFixed(2)})`;
+        });
+
+        sonarX += (165 + voice * 70) * dt;
+        if (sonarX > 2150) {
+          sonarX = -220;
+        }
+        if (sonarBeam) {
+          sonarBeam.style.transform = `translate3d(${sonarX.toFixed(1)}px, 0, 0)`;
+        }
+
+        const beamLeadingEdge = sonarX + 120;
+        kelpNodes.forEach((k) => {
+          if (Math.abs(k.x - beamLeadingEdge) < 68) {
+            k.el.classList.add("sonar-lit");
+          } else {
+            k.el.classList.remove("sonar-lit");
+          }
+        });
+
+        requestAnimationFrame(animateSeabedSystems);
+      }
+
+      requestAnimationFrame(animateSeabedSystems);
+    })();
+
+    /* Panoramic Aquarium: Dynamic Fish Count Synced to Live Viewers */
+    (function initPanoramicAquariumAndGentleFish() {
+      const fauna = document.getElementById("aquarium-fauna");
+      if (!fauna) return;
+
+      const speciesTemplates = {
+        angelfish: (c1, c2, scale) => `
+          <svg class="fish-svg" viewBox="0 0 64 48" style="width:${48 * scale}px;height:${36 * scale}px;" aria-hidden="true">
+            <g class="fish-tail-wag" style="transform-origin: 48px 24px;">
+              <path d="M 46 24 L 62 12 L 57 24 L 62 36 Z" fill="${c2}" />
+            </g>
+            <path d="M 12 24 C 22 6, 40 6, 48 24 C 40 42, 22 42, 12 24 Z" fill="${c1}" />
+            <path d="M 24 11 L 38 2 L 36 14 Z" fill="${c2}" opacity="0.92" />
+            <path d="M 24 37 L 38 46 L 36 34 Z" fill="${c2}" opacity="0.92" />
+            <path d="M 27 13 Q 25 24 27 35" stroke="${c2}" stroke-width="2.2" fill="none" opacity="0.65" />
+            <circle cx="19" cy="21" r="2.7" fill="#041222" />
+            <circle cx="18.3" cy="20.3" r="1" fill="#ffffff" />
+          </svg>
+        `,
+        clownfish: (c1, c2, scale) => `
+          <svg class="fish-svg" viewBox="0 0 64 40" style="width:${46 * scale}px;height:${30 * scale}px;" aria-hidden="true">
+            <g class="fish-tail-wag">
+              <path d="M 46 20 L 60 10 L 57 20 L 60 30 Z" fill="${c1}" />
+            </g>
+            <ellipse cx="30" cy="20" rx="18" ry="11" fill="${c1}" />
+            <path d="M 23 10 Q 21 20 23 30" stroke="${c2}" stroke-width="4" fill="none" />
+            <path d="M 35 10 Q 33 20 35 30" stroke="${c2}" stroke-width="3.5" fill="none" />
+            <path d="M 25 9 Q 31 3 38 9 Z" fill="${c1}" />
+            <circle cx="17" cy="17.5" r="2.7" fill="#041222" />
+            <circle cx="16.3" cy="16.8" r="1" fill="#ffffff" />
+          </svg>
+        `,
+        puffer: (c1, c2, scale) => `
+          <svg class="fish-svg" viewBox="0 0 64 44" style="width:${44 * scale}px;height:${32 * scale}px;" aria-hidden="true">
+            <g class="fish-tail-wag" style="transform-origin: 48px 22px;">
+              <path d="M 47 22 L 60 14 L 58 22 L 60 30 Z" fill="${c2}" />
+            </g>
+            <ellipse cx="31" cy="22" rx="17" ry="14" fill="${c1}" />
+            <ellipse cx="31" cy="27" rx="13" ry="7" fill="${c2}" opacity="0.55" />
+            <path d="M 28 8 L 32 3 L 36 8 Z" fill="${c2}" />
+            <circle cx="19" cy="19" r="3.2" fill="#041222" />
+            <circle cx="18.1" cy="18.1" r="1.2" fill="#ffffff" />
+          </svg>
+        `,
+        neonDart: (c1, c2, scale) => `
+          <svg class="fish-svg" viewBox="0 0 68 34" style="width:${50 * scale}px;height:${26 * scale}px;" aria-hidden="true">
+            <g class="fish-tail-wag" style="transform-origin: 50px 17px;">
+              <path d="M 48 17 L 65 8 L 59 17 L 65 26 Z" fill="${c2}" />
+            </g>
+            <path d="M 8 17 Q 28 6 50 17 Q 28 28 8 17 Z" fill="${c1}" />
+            <line x1="16" y1="17" x2="46" y2="17" stroke="${c2}" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="16" cy="15.5" r="2.3" fill="#041222" />
+            <circle cx="15.4" cy="14.9" r="0.9" fill="#ffffff" />
+          </svg>
+        `,
+        betta: (c1, c2, scale) => `
+          <svg class="fish-svg" viewBox="0 0 68 46" style="width:${50 * scale}px;height:${34 * scale}px;" aria-hidden="true">
+            <g class="fish-tail-wag" style="transform-origin: 44px 23px;">
+              <path d="M 42 23 C 54 6, 66 12, 62 23 C 66 34, 54 40, 42 23 Z" fill="${c2}" opacity="0.88" />
+            </g>
+            <ellipse cx="29" cy="23" rx="16" ry="9.5" fill="${c1}" />
+            <path d="M 22 14 C 28 4, 40 6, 42 15 Z" fill="${c2}" opacity="0.85" />
+            <path d="M 24 32 C 30 42, 42 40, 43 31 Z" fill="${c2}" opacity="0.85" />
+            <circle cx="17.5" cy="20.5" r="2.6" fill="#041222" />
+            <circle cx="16.8" cy="19.8" r="1" fill="#ffffff" />
+          </svg>
+        `
+      };
+
+      const speciesPalette = [
+        { type: "angelfish", c1: "#38bdf8", c2: "#bae6fd" },
+        { type: "clownfish", c1: "#fb923c", c2: "#fff7ed" },
+        { type: "neonDart", c1: "#22d3ee", c2: "#e0fdff" },
+        { type: "betta", c1: "#a855f7", c2: "#e9d5ff" },
+        { type: "puffer", c1: "#2dd4bf", c2: "#ccfbf1" },
+        { type: "angelfish", c1: "#facc15", c2: "#fef08a" },
+        { type: "neonDart", c1: "#60a5fa", c2: "#dbeafe" },
+        { type: "clownfish", c1: "#f43f5e", c2: "#ffe4e6" }
+      ];
+
+      const swimmers = [];
+
+      function spawnSwimmer(index) {
+        const preset = speciesPalette[index % speciesPalette.length];
+        const scale = 0.86 + (index % 4) * 0.05;
+        const wagSpeed = `${(0.58 + (index % 4) * 0.08).toFixed(2)}s`;
+
+        const el = document.createElement("div");
+        el.style.position = "absolute";
+        el.style.left = "0";
+        el.style.top = "0";
+        el.style.width = "48px";
+        el.style.height = "34px";
+        el.style.transformOrigin = "24px 17px";
+        el.style.pointerEvents = "none";
+        el.style.zIndex = "5";
+        el.style.opacity = "0";
+        el.style.transition = "opacity 700ms ease";
+        el.style.setProperty("--wag-speed", wagSpeed);
+        el.innerHTML = speciesTemplates[preset.type](preset.c1, preset.c2, scale);
+        fauna.appendChild(el);
+        requestAnimationFrame(() => {
+          el.style.opacity = "1";
+        });
+
+        const laneY = 74 + ((index * 19) % 66);
+        const startDir = index % 2 === 0 ? 1 : -1;
+        const startX = 40 + ((index * 73) % 530);
+
+        return {
+          el,
+          baseY: laneY,
+          ampY: 4.5 + (index % 3) * 1.8,
+          speed: 32 + (index % 5) * 6.5,
+          freqY: 0.012 + (index % 3) * 0.003,
+          phase: index * 1.15,
+          x: startX,
+          dir: startDir,
+          smoothPitch: 0
+        };
+      }
+
+      for (let i = 0; i < 8; i++) {
+        swimmers.push(spawnSwimmer(i));
+      }
+
+      function syncFishPopulationWithViewers() {
+        const desired = window.DR_MAHI_STATE.targetFishCount || 8;
+        while (swimmers.length < desired) {
+          swimmers.push(spawnSwimmer(swimmers.length));
+        }
+        while (swimmers.length > desired && swimmers.length > 1) {
+          const removed = swimmers.pop();
+          if (activeJump && activeJump.fish === removed) {
+            activeJump = null;
+          }
+          if (removed && removed.el) {
+            removed.el.style.opacity = "0";
+            setTimeout(() => removed.el.remove(), 700);
+          }
+        }
+        window.DR_MAHI_STATE.activeFishCount = swimmers.length;
+      }
+
+      const splashDots = [];
+      for (let s = 0; s < 10; s++) {
+        const dot = document.createElement("div");
+        dot.style.position = "absolute";
+        dot.style.width = `${3.5 + (s % 3) * 1.4}px`;
+        dot.style.height = `${3.5 + (s % 3) * 1.4}px`;
+        dot.style.borderRadius = "50%";
+        dot.style.background = "#8cf5ff";
+        dot.style.boxShadow = "0 0 8px #38e8ff";
+        dot.style.opacity = "0";
+        dot.style.pointerEvents = "none";
+        dot.style.zIndex = "7";
+        fauna.appendChild(dot);
+        splashDots.push({ el: dot, x: 0, y: 0, vx: 0, vy: 0, age: 99 });
+      }
+
+      function triggerGentleSplash(x, y, movingRight, intensity = 0.8) {
+        window.DR_MAHI_STATE.waveBoost = Math.min(1.0, 0.55 * intensity);
+        splashDots.forEach((d, idx) => {
+          d.x = x + 22;
+          d.y = y + 6;
+          const spread = (idx - 4.5) * 10;
+          const bias = movingRight ? 12 : -12;
+          d.vx = spread + bias + (Math.random() - 0.5) * 10;
+          d.vy = (-38 - (idx % 3) * 12) * (0.75 + intensity * 0.2);
+          d.age = 0;
+        });
+      }
+
+      let activeJump = null;
+      let nextJumpCountdown = 5.5 + Math.random() * 5.0;
+      let jumpCooldown = 0;
+
+      function startGentleFishBreach(intensity = 0.85) {
+        if (activeJump || jumpCooldown > 0 || swimmers.length === 0) return;
+
+        const candidates = swimmers.filter((f) => f.x > 85 && f.x < 515);
+        const pool = candidates.length > 0 ? candidates : swimmers;
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+        const startX = chosen.x;
+        const startY = chosen.baseY + Math.sin(startX * chosen.freqY + chosen.phase) * chosen.ampY;
+        const dir = chosen.dir;
+        const span = (110 + Math.random() * 40) * dir;
+        const endX = Math.max(45, Math.min(555, startX + span));
+        const endY = chosen.baseY + Math.sin(endX * chosen.freqY + chosen.phase) * chosen.ampY;
+
+        chosen.el.style.zIndex = "7";
+        activeJump = {
+          fish: chosen,
+          startX,
+          startY,
+          endX,
+          endY,
+          dir,
+          apexY: 16 + Math.random() * 10 - intensity * 4,
+          elapsed: 0,
+          duration: 2.55 + Math.random() * 0.45,
+          wasAboveWater: false
+        };
+        jumpCooldown = 5.5;
+      }
+
+      function smootherStep(t) {
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      }
+
+      let lastTime = performance.now();
+
+      function animateFishLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        syncFishPopulationWithViewers();
+
+        const voice = window.DR_MAHI_STATE.voiceEnergy || 0.18;
+        const speedMultiplier = 0.78 + voice * 0.34;
+        const waterLineY = 56;
+
+        if (jumpCooldown > 0) jumpCooldown -= dt;
+        window.DR_MAHI_STATE.waveBoost = Math.max(0, window.DR_MAHI_STATE.waveBoost - dt * 1.1);
+        document.documentElement.style.setProperty("--wave-boost", window.DR_MAHI_STATE.waveBoost.toFixed(3));
+
+        if (!activeJump) {
+          nextJumpCountdown -= dt;
+          if (window.DR_MAHI_STATE.jumpTriggerPending && jumpCooldown <= 0) {
+            window.DR_MAHI_STATE.jumpTriggerPending = false;
+            startGentleFishBreach(0.95);
+            nextJumpCountdown = 6.0 + Math.random() * 5.0;
+          } else if (nextJumpCountdown <= 0) {
+            startGentleFishBreach(0.8 + voice * 0.25);
+            nextJumpCountdown = 6.5 + Math.random() * 6.5;
+          }
+        }
+
+        swimmers.forEach((f) => {
+          if (activeJump && activeJump.fish === f) {
+            activeJump.elapsed += dt;
+            const rawU = Math.min(1, activeJump.elapsed / activeJump.duration);
+            const u = smootherStep(rawU);
+
+            const curX = activeJump.startX + (activeJump.endX - activeJump.startX) * u;
+            const ctrlY = 2 * activeJump.apexY - 0.5 * (activeJump.startY + activeJump.endY);
+            const invU = 1 - u;
+            const curY = invU * invU * activeJump.startY + 2 * invU * u * ctrlY + u * u * activeJump.endY;
+
+            const dXdu = activeJump.endX - activeJump.startX;
+            const dYdu = 2 * invU * (ctrlY - activeJump.startY) + 2 * u * (activeJump.endY - ctrlY);
+            const movingRight = dXdu >= 0;
+
+            const targetPitch = Math.max(-34, Math.min(34, (Math.atan2(dYdu, Math.abs(dXdu) + 0.01) * 180) / Math.PI * 0.72));
+            f.smoothPitch += (targetPitch - f.smoothPitch) * 0.14;
+
+            const appliedPitch = movingRight ? -f.smoothPitch : f.smoothPitch;
+            const scaleX = movingRight ? -1 : 1;
+
+            const isAbove = curY < waterLineY;
+            if (isAbove && !activeJump.wasAboveWater) {
+              triggerGentleSplash(curX, waterLineY, movingRight, 0.85);
+            } else if (!isAbove && activeJump.wasAboveWater) {
+              triggerGentleSplash(curX, waterLineY, movingRight, 0.75);
+            }
+            activeJump.wasAboveWater = isAbove;
+
+            f.x = curX;
+            f.el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scaleX(${scaleX}) rotate(${appliedPitch.toFixed(2)}deg)`;
+
+            if (rawU >= 1) {
+              f.el.style.zIndex = "5";
+              activeJump = null;
+            }
+            return;
+          }
+
+          const prevX = f.x;
+          const prevY = f.baseY + Math.sin(prevX * f.freqY + f.phase) * f.ampY;
+
+          f.x += f.dir * f.speed * speedMultiplier * dt;
+
+          if (f.x > 564) {
+            f.x = 564;
+            f.dir = -1;
+          } else if (f.x < 22) {
+            f.x = 22;
+            f.dir = 1;
+          }
+
+          const nextY = f.baseY + Math.sin(f.x * f.freqY + f.phase) * f.ampY;
+          const dx = f.x - prevX;
+          const dy = nextY - prevY;
+
+          const movingRight = dx >= 0;
+          const forwardDx = Math.abs(dx) + 0.0001;
+          const rawPitchDeg = (Math.atan2(dy, forwardDx) * 180) / Math.PI;
+          const targetPitch = Math.max(-11, Math.min(11, rawPitchDeg * 0.75));
+          f.smoothPitch += (targetPitch - f.smoothPitch) * 0.12;
+
+          const appliedPitch = movingRight ? -f.smoothPitch : f.smoothPitch;
+          const scaleX = movingRight ? -1 : 1;
+
+          f.el.style.transform = `translate3d(${f.x.toFixed(1)}px, ${nextY.toFixed(1)}px, 0) scaleX(${scaleX}) rotate(${appliedPitch.toFixed(2)}deg)`;
+        });
+
+        splashDots.forEach((d) => {
+          d.age += dt;
+          if (d.age < 0.75) {
+            const px = d.x + d.vx * d.age;
+            const py = d.y + d.vy * d.age + 0.5 * 145 * d.age * d.age;
+            const alpha = Math.max(0, (1 - d.age / 0.75) * 0.85);
+            d.el.style.opacity = alpha.toFixed(2);
+            d.el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+          } else {
+            d.el.style.opacity = "0";
+          }
+        });
+
+        requestAnimationFrame(animateFishLoop);
+      }
+
+      requestAnimationFrame(animateFishLoop);
+    })();
+
+    /* Master Audio-Reactive Engine */
+    (function initMasterReactiveEngine() {
+      const root = document.documentElement;
+      const bars = Array.from(document.querySelectorAll("#voice-bars .v-bar"));
+      const bpmEl = document.getElementById("bpm-value");
+      const modePill = document.getElementById("vitals-mode-pill");
+      const telemetryEl = document.getElementById("telemetry-readout");
+
+      const ecgCanvas = document.getElementById("ecg-canvas");
+      const ecgCtx = ecgCanvas ? ecgCanvas.getContext("2d") : null;
+      const ecgBufferLen = 158;
+      const ecgHistory = new Float32Array(ecgBufferLen).fill(0);
+
+      const chatCanvas = document.getElementById("chat-ripple-canvas");
+      const chatCtx = chatCanvas ? chatCanvas.getContext("2d") : null;
+
+      let analyser = null;
+      let frequencyData = null;
+      let micActive = false;
+
+      async function tryEnableMicrophone() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            },
+            video: false
+          });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          const audioCtx = new AudioContextClass();
+          const source = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          analyser.smoothingTimeConstant = 0.78;
+          source.connect(analyser);
+          frequencyData = new Uint8Array(analyser.frequencyBinCount);
+          micActive = true;
+        } catch (_err) {
+          micActive = false;
+        }
+      }
+
+      tryEnableMicrophone();
+
+      let smoothEnergy = 0.2;
+      let beatPhase = 0;
+      let lastFrameMs = performance.now();
+      let telemetryTick = 0;
+
+      function sampleEcgWave(phase, energy) {
+        const amp = 0.45 + energy * 0.95;
+        if (phase > 0.10 && phase < 0.18) {
+          const u = (phase - 0.10) / 0.08;
+          return -Math.sin(u * Math.PI) * 0.22 * amp;
+        }
+        if (phase >= 0.24 && phase < 0.27) {
+          const u = (phase - 0.24) / 0.03;
+          return Math.sin(u * Math.PI) * 0.26 * amp;
+        }
+        if (phase >= 0.27 && phase < 0.32) {
+          const u = (phase - 0.27) / 0.05;
+          return -Math.sin(u * Math.PI) * (0.72 + energy * 0.45);
+        }
+        if (phase >= 0.32 && phase < 0.36) {
+          const u = (phase - 0.32) / 0.04;
+          return Math.sin(u * Math.PI) * (0.34 + energy * 0.25);
+        }
+        if (phase >= 0.48 && phase < 0.62) {
+          const u = (phase - 0.48) / 0.14;
+          return -Math.sin(u * Math.PI) * 0.28 * amp;
+        }
+        return (Math.random() - 0.5) * 0.03 * energy;
+      }
+
+      function renderEcg(energy) {
+        if (!ecgCtx || !ecgCanvas) return;
+        const w = ecgCanvas.width;
+        const h = ecgCanvas.height;
+        const midY = h * 0.54;
+
+        ecgCtx.clearRect(0, 0, w, h);
+
+        ecgCtx.strokeStyle = "rgba(125, 249, 255, 0.12)";
+        ecgCtx.lineWidth = 1;
+        ecgCtx.beginPath();
+        ecgCtx.moveTo(0, midY);
+        ecgCtx.lineTo(w, midY);
+        ecgCtx.stroke();
+
+        const grad = ecgCtx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, "rgba(56, 232, 255, 0.08)");
+        grad.addColorStop(0.65, "rgba(56, 232, 255, 0.85)");
+        grad.addColorStop(1, "#e0fdff");
+
+        ecgCtx.strokeStyle = grad;
+        ecgCtx.lineWidth = 3.2 + energy * 1.4;
+        ecgCtx.lineCap = "round";
+        ecgCtx.lineJoin = "round";
+        ecgCtx.beginPath();
+
+        for (let i = 0; i < ecgBufferLen; i++) {
+          const x = (i / (ecgBufferLen - 1)) * (w - 8);
+          const y = midY + ecgHistory[i] * (h * 0.42);
+          if (i === 0) ecgCtx.moveTo(x, y);
+          else ecgCtx.lineTo(x, y);
+        }
+        ecgCtx.stroke();
+
+        const headX = w - 8;
+        const headY = midY + ecgHistory[ecgBufferLen - 1] * (h * 0.42);
+        ecgCtx.fillStyle = "#ffffff";
+        ecgCtx.beginPath();
+        ecgCtx.arc(headX, headY, 3.4 + energy * 1.8, 0, Math.PI * 2);
+        ecgCtx.fill();
+      }
+
+      function renderChatVoiceRipple(nowMs, energy) {
+        if (!chatCtx || !chatCanvas) return;
+        const w = chatCanvas.width;
+        const h = chatCanvas.height;
+        const midY = h * 0.5;
+        const t = nowMs * 0.004;
+
+        chatCtx.clearRect(0, 0, w, h);
+
+        for (let layer = 0; layer < 2; layer++) {
+          const grad = chatCtx.createLinearGradient(0, 0, w, 0);
+          grad.addColorStop(0, "rgba(56, 232, 255, 0)");
+          grad.addColorStop(0.25, layer === 0 ? "rgba(56, 232, 255, 0.45)" : "rgba(20, 184, 166, 0.35)");
+          grad.addColorStop(0.5, layer === 0 ? "rgba(165, 243, 252, 0.95)" : "rgba(56, 232, 255, 0.75)");
+          grad.addColorStop(0.75, layer === 0 ? "rgba(56, 232, 255, 0.45)" : "rgba(20, 184, 166, 0.35)");
+          grad.addColorStop(1, "rgba(56, 232, 255, 0)");
+
+          chatCtx.strokeStyle = grad;
+          chatCtx.lineWidth = layer === 0 ? 2.4 + energy * 2.2 : 1.6 + energy * 1.2;
+          chatCtx.beginPath();
+
+          const steps = 96;
+          for (let i = 0; i <= steps; i++) {
+            const norm = i / steps;
+            const x = norm * w;
+            const envelope = Math.sin(norm * Math.PI);
+            const freq = layer === 0 ? 11 : 17;
+            const speed = layer === 0 ? 1.4 : -1.9;
+            const amp = (2.2 + energy * 14.5) * envelope * envelope;
+            const y = midY + Math.sin(norm * freq + t * speed) * amp;
+            if (i === 0) chatCtx.moveTo(x, y);
+            else chatCtx.lineTo(x, y);
+          }
+          chatCtx.stroke();
+        }
+      }
+
+      function updateVisualLoop(nowMs) {
+        const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
+        lastFrameMs = nowMs;
+
+        let targetEnergy = 0.16;
+
+        if (micActive && analyser && frequencyData) {
+          analyser.getByteFrequencyData(frequencyData);
+          let sum = 0;
+          const bins = Math.min(20, frequencyData.length);
+          for (let i = 0; i < bins; i++) {
+            sum += frequencyData[i];
+          }
+          const avg = sum / (bins * 255);
+          targetEnergy = Math.min(1, Math.max(0.06, avg * 2.15));
+        } else {
+          const t = nowMs * 0.001;
+          const phraseEnvelope = Math.max(0, Math.sin(t * 0.85) * Math.cos(t * 0.31));
+          const syllableWave = 0.5 + 0.5 * Math.sin(t * 7.2) * Math.cos(t * 3.4);
+          targetEnergy = 0.14 + phraseEnvelope * (0.25 + syllableWave * 0.45);
+        }
+
+        if (targetEnergy > 0.68 && smoothEnergy <= 0.68) {
+          window.DR_MAHI_STATE.jumpTriggerPending = true;
+        }
+
+        smoothEnergy += (targetEnergy - smoothEnergy) * 0.16;
+        window.DR_MAHI_STATE.voiceEnergy = smoothEnergy;
+
+        const frameScale = 1 + smoothEnergy * 0.013;
+        root.style.setProperty("--voice-level", smoothEnergy.toFixed(3));
+        root.style.setProperty("--frame-scale", frameScale.toFixed(4));
+
+        const tSec = nowMs * 0.001;
+        const px = Math.sin(tSec * 0.42) * (10 + smoothEnergy * 12);
+        const py = Math.cos(tSec * 0.31) * (5 + smoothEnergy * 6);
+        root.style.setProperty("--parallax-x", `${px.toFixed(2)}px`);
+        root.style.setProperty("--parallax-y", `${py.toFixed(2)}px`);
+
+        const bpm = Math.round(70 + smoothEnergy * 44);
+        const beatsPerSec = bpm / 60;
+        beatPhase = (beatPhase + dt * beatsPerSec) % 1;
+
+        for (let i = 0; i < ecgBufferLen - 1; i++) {
+          ecgHistory[i] = ecgHistory[i + 1];
+        }
+        ecgHistory[ecgBufferLen - 1] = sampleEcgWave(beatPhase, smoothEnergy);
+        renderEcg(smoothEnergy);
+
+        telemetryTick += dt;
+        if (telemetryTick >= 0.25) {
+          telemetryTick = 0;
+          if (bpmEl) bpmEl.textContent = String(bpm);
+          if (modePill) {
+            if (smoothEnergy > 0.46) {
+              modePill.textContent = "ACTIVE VITALS";
+              modePill.classList.add("is-active");
+            } else {
+              modePill.textContent = "CHILL MODE";
+              modePill.classList.remove("is-active");
+            }
+          }
+          if (telemetryEl) {
+            const kd = window.DR_MAHI_STATE.kickData;
+            const fishCount = window.DR_MAHI_STATE.activeFishCount || 8;
+            const labelCount = kd.isLive ? `${kd.viewers.toLocaleString()} FISH` : `${fishCount} FISH`;
+            const depth = Math.round(140 + Math.sin(tSec * 0.5) * 2 + smoothEnergy * 5);
+            const tideState = smoothEnergy > 0.48 ? "SURGE" : "CALM";
+            telemetryEl.textContent = `${labelCount} • DEPTH -${depth}m • ${tideState}`;
+          }
+        }
+
+        bars.forEach((bar, idx) => {
+          const centerWeight = 1 - Math.abs(idx - (bars.length - 1) / 2) / (bars.length / 2);
+          const waveOffset = Math.sin(nowMs * 0.008 + idx * 0.75) * 0.5 + 0.5;
+          const barHeight = Math.round(7 + smoothEnergy * (14 + centerWeight * 12) * (0.45 + waveOffset * 0.65));
+          bar.style.height = `${barHeight}px`;
+        });
+
+        renderChatVoiceRipple(nowMs, smoothEnergy);
+
+        requestAnimationFrame(updateVisualLoop);
+      }
+
+      requestAnimationFrame(updateVisualLoop);
+    })();
+  </script>
+</body>
+</html>
